@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cjvmplf60rl6d"]
+
+[ext_resource type="Texture2D" uid="uid://gkg4cjl5mtnu" path="res://assets/world/panel_albedo.res" id="1_y308v"]
+[ext_resource type="Texture2D" uid="uid://b1gwoeq1bkirl" path="res://assets/world/panel_normal.res" id="2_xasbr"]
+
+[resource]
+albedo_color = Color(0.42, 0.43, 0.42, 1)
+albedo_texture = ExtResource("1_y308v")
+metallic_specular = 0.25
+roughness = 0.92
+normal_enabled = true
+normal_texture = ExtResource("2_xasbr")
+uv1_scale = Vector3(0.125, 0.125, 0.125)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
