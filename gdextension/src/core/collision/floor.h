@@ -31,7 +31,7 @@ inline Vec3 rolling_resistance(Vec3 v, float loss) {
 	if (speed > ROLL_SPEED)
 		return v;
 
-	const float keep = speed > loss ? 1.0f - loss / speed : 0.0f;
+	const float keep = std::max(0.0f, 1.0f - loss / std::max(speed, FADE_SPEED));
 	v.x *= keep;
 	v.z *= keep;
 

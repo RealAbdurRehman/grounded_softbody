@@ -9,3 +9,4 @@ constexpr float MIN_LENGTH = 0.0001f;  // Shorter beams are skipped
 constexpr float PUSH_OUT_SPEED = 1.0f; // How fast a sunken node is pushed out
 
 constexpr float ROLL_SPEED = 1.0f; // Faster nodes are sliding
+constexpr float FADE_SPEED = 0.1f; // Resistance weakens below this speed
