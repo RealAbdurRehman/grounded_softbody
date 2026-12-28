@@ -15,6 +15,8 @@ struct Lattice {
 
 	std::vector<Beam> beams;
 
+	float floor_push = 0.0f;
+
 	double origin[3] = {0.0, 0.0, 0.0};
 
 	int add_node(double x, double y, double z, float mass); // Returns node index
