@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 case "$1" in
 macos)
-	options="platform=macos arch=arm64"
+	options="platform=macos arch=arm64 compiledb=yes"
 	;;
 web)
 	source "${EMSDK:-$HOME/Developing/emsdk}/emsdk_env.sh"
