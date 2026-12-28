@@ -19,10 +19,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo:
-		return
-
-	if event.physical_keycode == KEY_R:
+	if event.is_action_pressed("reset"):
 		_drop()
 
 

@@ -12,6 +12,7 @@ const REST_COLOR := Color(0.7, 0.66, 0.6)
 
 const SQUASHED_COLOR := Color(0.85, 0.24, 0.14)
 const STRETCHED_COLOR := Color(0.15, 0.42, 0.85)
+const GRABBED_COLOR := Color(1.0, 0.66, 0.12)
 
 var sim: SoftBodySim
 
@@ -43,7 +44,7 @@ func _process(delta: float) -> void:
 	if sim == null or sim.has_exploded():
 		return
 
-	_fill(_nodes, sim.get_node_buffer(NODE_RADIUS, NODE_COLOR))
+	_fill(_nodes, sim.get_node_buffer(NODE_RADIUS, NODE_COLOR, GRABBED_COLOR))
 	_fill(
 		_beams,
 		sim.get_beam_buffer(

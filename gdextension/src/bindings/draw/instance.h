@@ -7,6 +7,7 @@
 
 constexpr int INSTANCE_FLOATS = 16;
 
+// Data for one drawn mesh
 inline void write_instance(float *r_out, godot::Vector3 p_x, godot::Vector3 p_y, godot::Vector3 p_z,
                            godot::Vector3 p_origin, godot::Color p_color) {
 	const float values[INSTANCE_FLOATS] = {

@@ -5,7 +5,8 @@
 
 using namespace godot;
 
-PackedFloat32Array node_buffer(const Lattice &lattice, float radius, Color color) {
+PackedFloat32Array node_buffer(const Lattice &lattice, float radius, Color color, int grabbed,
+                               Color grabbed_color) {
 	const int count = lattice.position.size();
 
 	PackedFloat32Array buffer;
@@ -18,7 +19,8 @@ PackedFloat32Array node_buffer(const Lattice &lattice, float radius, Color color
 	const Vector3 z = Vector3(0.0f, 0.0f, radius);
 
 	for (int i = 0; i < count; i++)
-		write_instance(out + i * INSTANCE_FLOATS, x, y, z, world_position(lattice, i), color);
+		write_instance(out + i * INSTANCE_FLOATS, x, y, z, world_position(lattice, i),
+		               i == grabbed ? grabbed_color : color);
 
 	return buffer;
 }

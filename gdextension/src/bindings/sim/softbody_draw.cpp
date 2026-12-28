@@ -4,8 +4,9 @@
 #include "bindings/draw/node_buffer.h"
 #include "core/forces/beams.h"
 
-PackedFloat32Array SoftBodySim::get_node_buffer(float p_radius, Color p_color) const {
-	return node_buffer(lattice, p_radius, p_color);
+PackedFloat32Array SoftBodySim::get_node_buffer(float p_radius, Color p_color,
+                                                Color p_grabbed) const {
+	return node_buffer(lattice, p_radius, p_color, solver.grab.node, p_grabbed);
 }
 
 PackedFloat32Array SoftBodySim::get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
