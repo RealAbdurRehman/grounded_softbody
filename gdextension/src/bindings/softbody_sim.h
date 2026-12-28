@@ -1,0 +1,32 @@
+#pragma once
+
+#include "core/lattice.h"
+
+#include <godot_cpp/classes/ref_counted.hpp>
+
+using namespace godot;
+
+class SoftBodySim : public RefCounted {
+	GDCLASS(SoftBodySim, RefCounted)
+
+	Lattice lattice;
+
+  protected:
+	static void _bind_methods();
+
+  public:
+	int add_node(Vector3 p_position, float p_mass);
+	int add_beam(int p_a, int p_b, float p_spring, float p_damp);
+	void set_floor(float p_height, float p_friction);
+
+	int advance(double p_delta);
+
+	Vector3 get_node_position(int p_node) const;
+	Vector3 get_node_velocity(int p_node) const;
+
+	void set_node_velocity(int p_node, Vector3 p_velocity);
+	float get_beam_length(int p_beam) const;
+
+	float get_stability() const;
+	bool has_exploded() const;
+};

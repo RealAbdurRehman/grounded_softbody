@@ -4,9 +4,12 @@ env = SConscript("godot-cpp/SConstruct", {"api_version": "4.7"})
 
 env.Append(CPPPATH=["src/"])
 
+build_dir = "build/" + env["suffix"][1:]
+env.VariantDir(build_dir, "src", duplicate=False)
+
 library = env.SharedLibrary(
     "bin/libsoftbody{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
-    source=Glob("src/*.cpp"),
+    source=Glob(build_dir + "/*/*.cpp"),
 )
 
 Default(library)

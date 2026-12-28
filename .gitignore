@@ -3,6 +3,7 @@
 /android/
 
 gdextension/bin/
-*.o
-*.os
+gdextension/build/
+gdextension/compile_commands.json
+
 *.dblite
