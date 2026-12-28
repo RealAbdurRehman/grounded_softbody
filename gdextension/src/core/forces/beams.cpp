@@ -1,9 +1,13 @@
 #include "core/forces/beams.h"
 
 #include "core/common/constants.h"
+#include "core/damage/plasticity.h"
 
 void apply_beam_forces(Lattice &lattice) {
 	for (Beam &beam : lattice.beams) {
+		if (beam.broken)
+			continue;
+
 		const Vec3 axis = lattice.position[beam.b] - lattice.position[beam.a];
 		const float current = length(axis);
 
@@ -13,7 +17,14 @@ void apply_beam_forces(Lattice &lattice) {
 		const Vec3 normal = axis * (1.0f / current);
 		const float rate = dot(lattice.velocity[beam.b] - lattice.velocity[beam.a], normal);
 
+		apply_yield(beam, current);
+
 		const float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		if (std::fabs(tension) > beam.strength) {
+			beam.broken = true;
+			continue;
+		}
+
 		if (std::fabs(tension) > std::fabs(beam.peak))
 			beam.peak = tension;
 

@@ -14,6 +14,9 @@ float beam_stability(const Lattice &lattice) {
 	std::vector<float> damp(count, 0.0f);
 
 	for (const Beam &beam : lattice.beams) {
+		if (beam.broken)
+			continue;
+
 		spring[beam.a] += beam.spring;
 		spring[beam.b] += beam.spring;
 

@@ -1,6 +1,8 @@
 class_name SoftBodyRig
 extends Node3D
 
+@export var show_broken: bool = false
+
 var _sim: SoftBodySim
 
 var _view := SoftBodyView.new()
@@ -8,6 +10,8 @@ var _grab := SoftBodyGrab.new()
 
 
 func _ready() -> void:
+	_view.show_broken = show_broken
+
 	add_child(_view)
 	add_child(_grab)
 

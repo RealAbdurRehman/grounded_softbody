@@ -42,6 +42,9 @@ int pick(const Lattice &lattice, Vec3 from, Vec3 direction, float radius) {
 		return found;
 
 	for (const Beam &beam : lattice.beams) {
+		if (beam.broken)
+			continue;
+
 		const Vec3 start = lattice.position[beam.a];
 		const Vec3 edge = lattice.position[beam.b] - start;
 		const float share = closest_share(start, edge, from, direction);

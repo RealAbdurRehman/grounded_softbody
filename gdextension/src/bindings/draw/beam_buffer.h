@@ -7,4 +7,5 @@
 
 godot::PackedFloat32Array beam_buffer(const Lattice &lattice, float radius, float full_force,
                                       godot::Color rest, godot::Color squashed,
-                                      godot::Color stretched);
+                                      godot::Color stretched, godot::Color bent,
+                                      godot::Color broken, float broken_radius);

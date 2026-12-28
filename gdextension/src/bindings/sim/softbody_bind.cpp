@@ -6,6 +6,9 @@
 void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_node", "position", "mass"), &SoftBodySim::add_node);
 	ClassDB::bind_method(D_METHOD("add_beam", "a", "b", "spring", "damp"), &SoftBodySim::add_beam);
+
+	ClassDB::bind_method(D_METHOD("set_beam_limits", "beam", "deform", "strength", "plastic"),
+	                     &SoftBodySim::set_beam_limits);
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
 
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &SoftBodySim::advance);
@@ -27,9 +30,9 @@ void SoftBodySim::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("get_node_buffer", "radius", "color", "grabbed"),
 	                     &SoftBodySim::get_node_buffer);
-	ClassDB::bind_method(
-	    D_METHOD("get_beam_buffer", "radius", "full_force", "rest", "squashed", "stretched"),
-	    &SoftBodySim::get_beam_buffer);
+	ClassDB::bind_method(D_METHOD("get_beam_buffer", "radius", "full_force", "rest", "squashed",
+	                              "stretched", "bent", "broken", "broken_radius"),
+	                     &SoftBodySim::get_beam_buffer);
 
 	ClassDB::bind_method(D_METHOD("fade_beam_peaks", "keep"), &SoftBodySim::fade_beam_peaks);
 }

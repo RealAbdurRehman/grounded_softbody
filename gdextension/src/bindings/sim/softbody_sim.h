@@ -20,6 +20,8 @@ class SoftBodySim : public RefCounted {
   public:
 	int add_node(Vector3 p_position, float p_mass);
 	int add_beam(int p_a, int p_b, float p_spring, float p_damp);
+
+	void set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic);
 	void set_floor(float p_height, float p_friction);
 
 	int advance(double p_delta);
@@ -39,7 +41,8 @@ class SoftBodySim : public RefCounted {
 
 	PackedFloat32Array get_node_buffer(float p_radius, Color p_color, Color p_grabbed) const;
 	PackedFloat32Array get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
-	                                   Color p_squashed, Color p_stretched) const;
+	                                   Color p_squashed, Color p_stretched, Color p_bent,
+	                                   Color p_broken, float p_broken_radius) const;
 
 	void fade_beam_peaks(float p_keep);
 };

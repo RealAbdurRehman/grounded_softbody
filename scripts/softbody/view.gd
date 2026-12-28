@@ -3,6 +3,7 @@ extends Node3D
 
 const NODE_RADIUS: float = 0.055
 const BEAM_RADIUS: float = 0.024
+const BROKEN_RADIUS: float = 0.006
 
 const COLOR_FADE_S: float = 0.2
 const FULL_COLOR_FORCE: float = 40000.0
@@ -13,8 +14,12 @@ const REST_COLOR := Color(0.7, 0.66, 0.6)
 const SQUASHED_COLOR := Color(0.85, 0.24, 0.14)
 const STRETCHED_COLOR := Color(0.15, 0.42, 0.85)
 const GRABBED_COLOR := Color(1.0, 0.66, 0.12)
+const BENT_COLOR := Color(0.42, 0.25, 0.17)
+const BROKEN_COLOR := Color(0.55, 0.1, 0.08)
 
 var sim: SoftBodySim
+
+var show_broken: bool = false
 
 var _nodes: MultiMesh
 var _beams: MultiMesh
@@ -53,6 +58,9 @@ func _process(delta: float) -> void:
 			REST_COLOR,
 			SQUASHED_COLOR,
 			STRETCHED_COLOR,
+			BENT_COLOR,
+			BROKEN_COLOR,
+			BROKEN_RADIUS if show_broken else 0.0,
 		),
 	)
 

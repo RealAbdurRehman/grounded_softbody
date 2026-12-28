@@ -14,6 +14,17 @@ int SoftBodySim::add_beam(int p_a, int p_b, float p_spring, float p_damp) {
 	return lattice.add_beam(p_a, p_b, p_spring, p_damp);
 }
 
+void SoftBodySim::set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic) {
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+	ERR_FAIL_COND_MSG(p_deform <= 0.0f || p_strength <= 0.0f, "Beam limits must be above zero.");
+	ERR_FAIL_COND_MSG(p_plastic < 0.0f || p_plastic > 1.0f, "Plastic must be from 0 to 1.");
+
+	Beam &beam = lattice.beams[p_beam];
+	beam.deform = p_deform;
+	beam.strength = p_strength;
+	beam.plastic = p_plastic;
+}
+
 void SoftBodySim::set_floor(float p_height, float p_friction) {
 	solver.floor = {p_height, p_friction};
 }

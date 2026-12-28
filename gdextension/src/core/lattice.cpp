@@ -23,6 +23,7 @@ int Lattice::add_node(double x, double y, double z, float mass) {
 int Lattice::add_beam(int a, int b, float spring, float damp) {
 	const float rest = length(position[b] - position[a]);
 	beams.push_back({a, b, rest, spring, damp});
+	beams.back().original = rest;
 
 	return static_cast<int>(beams.size()) - 1;
 }
