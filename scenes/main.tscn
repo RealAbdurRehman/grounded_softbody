@@ -2,6 +2,7 @@
 
 [ext_resource type="Material" uid="uid://dfn8fhcva5mrc" path="res://assets/world/floor.tres" id="1_tbgi4"]
 [ext_resource type="Script" uid="uid://marbpac0lc83" path="res://scripts/camera/fly.gd" id="1_tefeu"]
+[ext_resource type="Script" uid="uid://d3xncaj7cx1go" path="res://scripts/tests/drop.gd" id="2_o6xl0"]
 [ext_resource type="Material" uid="uid://cjvmplf60rl6d" path="res://assets/world/outer.tres" id="2_tefeu"]
 [ext_resource type="Material" uid="uid://bar4tdl7gqnfa" path="res://assets/world/accent.tres" id="3_o6xl0"]
 [ext_resource type="Material" uid="uid://dlkwowave6hgv" path="res://assets/world/dark.tres" id="4_tipki"]
@@ -713,14 +714,22 @@ transform = Transform3D(0.7880108, 0.4428698, -0.42767444, 0, 0.6946584, 0.71933
 light_color = Color(1, 0.96, 0.9, 1)
 light_energy = 1.05
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_split_1 = 0.04
+directional_shadow_split_2 = 0.12
+directional_shadow_split_3 = 0.35
 directional_shadow_max_distance = 220.0
 
 [node name="Camera" type="Camera3D" parent="." unique_id=354397173]
-transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, 18, 58)
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, 2, 4)
 current = true
 near = 0.1
 far = 1000.0
 script = ExtResource("1_tefeu")
+
+[node name="DropTest" type="Node3D" parent="." unique_id=1674685526]
+script = ExtResource("2_o6xl0")
 
 [node name="Objects" type="Node3D" parent="." unique_id=2070510250]
 

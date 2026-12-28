@@ -13,6 +13,8 @@ struct Beam {
 	float rest;   // Natural length
 	float spring; // Stiffness
 	float damp;
+
+	float peak = 0.0f; // Strongest recent force
 };
 
 // Points with masses connected by beams.

@@ -2,6 +2,25 @@
 
 #include <godot_cpp/core/class_db.hpp>
 
+#include <algorithm>
+
+namespace {
+constexpr int INSTANCE_FLOATS = 16;
+
+void write_instance(float *r_out, Vector3 p_x, Vector3 p_y, Vector3 p_z, Vector3 p_origin,
+                    Color p_color) {
+	const float values[INSTANCE_FLOATS] = {
+	    float(p_x.x), float(p_y.x), float(p_z.x), float(p_origin.x),
+	    float(p_x.y), float(p_y.y), float(p_z.y), float(p_origin.y),
+	    float(p_x.z), float(p_y.z), float(p_z.z), float(p_origin.z),
+	    p_color.r,    p_color.g,    p_color.b,    p_color.a,
+	};
+
+	std::copy(values, values + INSTANCE_FLOATS, r_out);
+}
+
+} // namespace
+
 // Makes these callable from GDScript
 void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_node", "position", "mass"), &SoftBodySim::add_node);
@@ -19,6 +38,14 @@ void SoftBodySim::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("get_stability"), &SoftBodySim::get_stability);
 	ClassDB::bind_method(D_METHOD("has_exploded"), &SoftBodySim::has_exploded);
+
+	ClassDB::bind_method(D_METHOD("get_node_buffer", "radius", "color"),
+	                     &SoftBodySim::get_node_buffer);
+	ClassDB::bind_method(
+	    D_METHOD("get_beam_buffer", "radius", "full_force", "rest", "squashed", "stretched"),
+	    &SoftBodySim::get_beam_buffer);
+
+	ClassDB::bind_method(D_METHOD("fade_beam_peaks", "keep"), &SoftBodySim::fade_beam_peaks);
 }
 
 int SoftBodySim::add_node(Vector3 p_position, float p_mass) {
@@ -77,4 +104,59 @@ float SoftBodySim::get_stability() const {
 
 bool SoftBodySim::has_exploded() const {
 	return lattice.exploded;
+}
+
+PackedFloat32Array SoftBodySim::get_node_buffer(float p_radius, Color p_color) const {
+	const int count = lattice.position.size();
+
+	PackedFloat32Array buffer;
+	buffer.resize(count * INSTANCE_FLOATS);
+
+	float *out = buffer.ptrw();
+
+	const Vector3 x = Vector3(p_radius, 0.0f, 0.0f);
+	const Vector3 y = Vector3(0.0f, p_radius, 0.0f);
+	const Vector3 z = Vector3(0.0f, 0.0f, p_radius);
+
+	for (int i = 0; i < count; i++)
+		write_instance(out + i * INSTANCE_FLOATS, x, y, z, get_node_position(i), p_color);
+
+	return buffer;
+}
+
+PackedFloat32Array SoftBodySim::get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
+                                                Color p_squashed, Color p_stretched) const {
+	const int count = lattice.beams.size();
+
+	PackedFloat32Array buffer;
+	buffer.resize(count * INSTANCE_FLOATS);
+
+	float *out = buffer.ptrw();
+
+	for (int i = 0; i < count; i++) {
+		const Beam &beam = lattice.beams[i];
+
+		const Vector3 a = get_node_position(beam.a);
+		const Vector3 b = get_node_position(beam.b);
+
+		const Vector3 along = b - a;
+		const Vector3 direction = along.normalized();
+
+		const Vector3 helper =
+		    std::fabs(direction.z) < 0.9f ? Vector3(0.0f, 0.0f, 1.0f) : Vector3(1.0f, 0.0f, 0.0f);
+		const Vector3 side = direction.cross(helper).normalized();
+
+		const float share = std::min(std::fabs(beam.peak) / p_full_force, 1.0f);
+		const Color color = p_rest.lerp(beam.peak < 0.0f ? p_squashed : p_stretched, share);
+
+		write_instance(out + i * INSTANCE_FLOATS, side * p_radius, along,
+		               side.cross(direction) * p_radius, (a + b) * 0.5f, color);
+	}
+
+	return buffer;
+}
+
+void SoftBodySim::fade_beam_peaks(float p_keep) {
+	for (Beam &beam : lattice.beams)
+		beam.peak *= p_keep;
 }

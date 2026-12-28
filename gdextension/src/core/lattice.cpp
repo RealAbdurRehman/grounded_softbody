@@ -58,7 +58,7 @@ int Lattice::advance(double delta) {
 }
 
 void Lattice::step() {
-	for (const Beam &beam : beams) {
+	for (Beam &beam : beams) {
 		const Vec3 axis = position[beam.b] - position[beam.a];
 		const float current = length(axis);
 
@@ -68,7 +68,11 @@ void Lattice::step() {
 		const Vec3 normal = axis * (1.0f / current);
 		const float rate = dot(velocity[beam.b] - velocity[beam.a], normal);
 
-		const Vec3 pull = normal * (beam.spring * (current - beam.rest) + beam.damp * rate);
+		const float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		if (std::fabs(tension) > std::fabs(beam.peak))
+			beam.peak = tension;
+
+		const Vec3 pull = normal * tension;
 		force[beam.a] = force[beam.a] + pull;
 		force[beam.b] = force[beam.b] - pull;
 	}

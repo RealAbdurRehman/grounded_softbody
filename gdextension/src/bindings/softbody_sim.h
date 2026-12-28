@@ -30,4 +30,10 @@ class SoftBodySim : public RefCounted {
 
 	float get_stability() const;
 	bool has_exploded() const;
+
+	PackedFloat32Array get_node_buffer(float p_radius, Color p_color) const;
+	PackedFloat32Array get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
+	                                   Color p_squashed, Color p_stretched) const;
+
+	void fade_beam_peaks(float p_keep);
 };
