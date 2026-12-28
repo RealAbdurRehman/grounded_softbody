@@ -1,4 +1,4 @@
-#include "softbody_sim.h"
+#include "bindings/sim/softbody_sim.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>

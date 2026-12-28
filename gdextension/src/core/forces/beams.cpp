@@ -1,0 +1,29 @@
+#include "core/forces/beams.h"
+
+#include "core/common/constants.h"
+
+void apply_beam_forces(Lattice &lattice) {
+	for (Beam &beam : lattice.beams) {
+		const Vec3 axis = lattice.position[beam.b] - lattice.position[beam.a];
+		const float current = length(axis);
+
+		if (current < MIN_LENGTH)
+			continue;
+
+		const Vec3 normal = axis * (1.0f / current);
+		const float rate = dot(lattice.velocity[beam.b] - lattice.velocity[beam.a], normal);
+
+		const float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		if (std::fabs(tension) > std::fabs(beam.peak))
+			beam.peak = tension;
+
+		const Vec3 pull = normal * tension;
+		lattice.force[beam.a] = lattice.force[beam.a] + pull;
+		lattice.force[beam.b] = lattice.force[beam.b] - pull;
+	}
+}
+
+void fade_peaks(Lattice &lattice, float keep) {
+	for (Beam &beam : lattice.beams)
+		beam.peak *= keep;
+}

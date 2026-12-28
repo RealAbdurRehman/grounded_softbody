@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/lattice.h"
+#include "core/solver.h"
 
 #include <godot_cpp/classes/ref_counted.hpp>
 
@@ -10,7 +11,8 @@ using namespace godot;
 class SoftBodySim : public RefCounted {
 	GDCLASS(SoftBodySim, RefCounted)
 
-	Lattice lattice; // The solver itself
+	Lattice lattice;
+	Solver solver; // The solver itself
 
   protected:
 	static void _bind_methods();

@@ -1,0 +1,9 @@
+#pragma once
+
+constexpr double STEP = 0.0005; // 2000 steps per second
+constexpr float DT = static_cast<float>(STEP);
+
+constexpr float GRAVITY = 9.81f;
+
+constexpr float MIN_LENGTH = 0.0001f; // Shorter beams are skipped
+constexpr float PUSH_OUT_SPEED = 1.0f;

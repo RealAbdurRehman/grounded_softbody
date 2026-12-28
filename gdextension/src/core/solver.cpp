@@ -1,0 +1,37 @@
+#include "core/solver.h"
+
+#include "core/checks/stability.h"
+#include "core/common/constants.h"
+
+#include "core/forces/beams.h"
+#include "core/integration/integrator.h"
+
+#include <algorithm>
+
+namespace {
+constexpr int MAX_STEPS = 400;
+} // namespace
+
+int Solver::advance(Lattice &lattice, double delta) {
+	if (exploded || delta <= 0.0)
+		return 0;
+
+	pending += delta;
+
+	int steps = static_cast<int>(pending / STEP + 1e-6);
+	pending -= steps * STEP;
+
+	steps = std::min(steps, MAX_STEPS);
+	for (int i = 0; i < steps; i++)
+		step(lattice);
+
+	exploded = has_blown_up(lattice);
+	lattice.recentre();
+
+	return steps;
+}
+
+void Solver::step(Lattice &lattice) const {
+	apply_beam_forces(lattice);
+	integrate(lattice, floor);
+}

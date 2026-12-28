@@ -1,0 +1,18 @@
+#include "bindings/sim/softbody_sim.h"
+
+#include "bindings/draw/beam_buffer.h"
+#include "bindings/draw/node_buffer.h"
+#include "core/forces/beams.h"
+
+PackedFloat32Array SoftBodySim::get_node_buffer(float p_radius, Color p_color) const {
+	return node_buffer(lattice, p_radius, p_color);
+}
+
+PackedFloat32Array SoftBodySim::get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
+                                                Color p_squashed, Color p_stretched) const {
+	return beam_buffer(lattice, p_radius, p_full_force, p_rest, p_squashed, p_stretched);
+}
+
+void SoftBodySim::fade_beam_peaks(float p_keep) {
+	fade_peaks(lattice, p_keep);
+}

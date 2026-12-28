@@ -1,4 +1,4 @@
-extends Node3D
+extends SoftBodyRig
 
 @export var mass_kg: float = 25.0
 
@@ -12,17 +12,10 @@ extends Node3D
 
 @export var tilt_deg: float = 70.0
 
-var _sim: SoftBodySim
-var _view := SoftBodyView.new()
-
 
 func _ready() -> void:
-	add_child(_view)
+	super()
 	_drop()
-
-
-func _physics_process(delta: float) -> void:
-	_sim.advance(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -37,11 +30,11 @@ func _drop() -> void:
 	var half: Vector3 = Vector3.RIGHT.rotated(Vector3.BACK, deg_to_rad(tilt_deg)) * length_m * 0.5
 	var centre: Vector3 = global_position + Vector3.UP * height_m
 
-	_sim = SoftBodySim.new()
-	_sim.add_node(centre - half, mass_kg)
-	_sim.add_node(centre + half, mass_kg)
-	_sim.add_beam(0, 1, spring, damp)
+	var sim := SoftBodySim.new()
+	sim.add_node(centre - half, mass_kg)
+	sim.add_node(centre + half, mass_kg)
+	sim.add_beam(0, 1, spring, damp)
 
-	_sim.set_floor(global_position.y + SoftBodyView.NODE_RADIUS, friction)
+	sim.set_floor(global_position.y + SoftBodyView.NODE_RADIUS, friction)
 
-	_view.sim = _sim
+	simulate(sim)

@@ -1,0 +1,26 @@
+#pragma once
+
+#include "core/common/constants.h"
+#include "core/common/vec3.h"
+
+#include <algorithm>
+
+struct Floor {
+	float height = 0.0f;
+	float friction = 1.0f;
+};
+
+inline Vec3 floor_contact(Vec3 v, float depth, float friction) {
+	const float lowest = std::min(depth / DT, PUSH_OUT_SPEED);
+	if (v.y < lowest) {
+		const float grip = friction * (lowest - v.y);
+		const float slide = std::sqrt(v.x * v.x + v.z * v.z);
+		const float keep = slide > grip ? 1.0f - grip / slide : 0.0f;
+
+		v.x *= keep;
+		v.y = lowest;
+		v.z *= keep;
+	}
+
+	return v;
+}
