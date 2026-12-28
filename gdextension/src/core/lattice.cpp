@@ -6,9 +6,9 @@ namespace {
 constexpr float DT = static_cast<float>(Lattice::STEP);
 constexpr float GRAVITY = 9.81f;
 
-constexpr float MIN_LENGTH = 0.0001f;
+constexpr float MIN_LENGTH = 0.0001f; // Shorter beams are skipped
 constexpr float PUSH_OUT_SPEED = 1.0f;
-constexpr float MAX_SPEED = 1000.0f;
+constexpr float MAX_SPEED = 1000.0f; // Faster means a blowup
 
 constexpr float RECENTRE_DISTANCE = 16.0f;
 constexpr int MAX_STEPS = 400;

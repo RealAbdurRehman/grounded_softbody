@@ -2,6 +2,7 @@
 
 #include <godot_cpp/core/class_db.hpp>
 
+// Makes these callable from GDScript
 void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_node", "position", "mass"), &SoftBodySim::add_node);
 	ClassDB::bind_method(D_METHOD("add_beam", "a", "b", "spring", "damp"), &SoftBodySim::add_beam);

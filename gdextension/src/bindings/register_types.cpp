@@ -6,6 +6,7 @@
 
 using namespace godot;
 
+// Registers our class when Godot loads the library
 static void initialize_softbody(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE)
 		return;
@@ -14,8 +15,10 @@ static void initialize_softbody(ModuleInitializationLevel p_level) {
 }
 
 static void terminate_softbody(ModuleInitializationLevel p_level) {
+	// Nothing to clean up yet
 }
 
+// Entry point named in softbody.gdextension
 extern "C" GDExtensionBool GDE_EXPORT softbody_library_init(
     GDExtensionInterfaceGetProcAddress p_get_proc_address, GDExtensionClassLibraryPtr p_library,
     GDExtensionInitialization *r_initialization) {

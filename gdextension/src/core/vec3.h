@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+// Keeps solver free of Godot types
 struct Vec3 {
 	float x = 0.0f;
 	float y = 0.0f;

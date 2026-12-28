@@ -6,10 +6,11 @@
 
 using namespace godot;
 
+// Lets Godot use the solver
 class SoftBodySim : public RefCounted {
 	GDCLASS(SoftBodySim, RefCounted)
 
-	Lattice lattice;
+	Lattice lattice; // The solver itself
 
   protected:
 	static void _bind_methods();
