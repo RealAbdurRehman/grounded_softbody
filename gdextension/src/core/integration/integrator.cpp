@@ -2,7 +2,7 @@
 
 #include "core/common/constants.h"
 
-void integrate(Lattice &lattice, const Floor &floor) {
+void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders) {
 	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
 	const float loss = floor.rolling * lattice.floor_push;
 
@@ -15,9 +15,18 @@ void integrate(Lattice &lattice, const Floor &floor) {
 		v.y -= GRAVITY * DT;
 
 		const float falling = v.y;
+
+		bool held = false;
+		if (colliders.busy()) {
+			Vec3 hit = v;
+			held = colliders.collide(hit, lattice.position[i], floor.friction);
+
+			v = hit;
+		}
+
 		v = floor_contact(v, floor_y - lattice.position[i].y, floor.friction);
 
-		if (v.x == 0.0f && v.z == 0.0f)
+		if (held || (v.x == 0.0f && v.z == 0.0f))
 			pushed += (v.y - falling) / lattice.inv_mass[i];
 
 		mass += 1.0f / lattice.inv_mass[i];

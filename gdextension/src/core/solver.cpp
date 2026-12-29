@@ -22,6 +22,8 @@ int Solver::advance(Lattice &lattice, double delta) {
 	pending -= steps * STEP;
 
 	steps = std::min(steps, MAX_STEPS);
+	colliders.gather(lattice, floor, steps * DT);
+
 	for (int i = 0; i < steps; i++)
 		step(lattice);
 
@@ -35,5 +37,5 @@ void Solver::step(Lattice &lattice) const {
 	apply_beam_forces(lattice);
 
 	grab.apply(lattice, floor);
-	integrate(lattice, floor);
+	integrate(lattice, floor, colliders);
 }

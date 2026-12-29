@@ -4,6 +4,7 @@
 #include "core/solver.h"
 
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/classes/shape3d.hpp>
 #include <godot_cpp/core/binder_common.hpp>
 
 using namespace godot;
@@ -28,6 +29,8 @@ class SoftBodySim : public RefCounted {
 	void set_beam_damp_cutoff(int p_beam, float p_hz);
 
 	void set_floor(float p_height, float p_friction);
+	void set_node_radius(float p_radius);
+	void add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform);
 
 	int advance(double p_delta);
 

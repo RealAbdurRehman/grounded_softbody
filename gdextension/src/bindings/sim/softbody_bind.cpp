@@ -17,6 +17,9 @@ void SoftBodySim::_bind_methods() {
 	                     &SoftBodySim::set_beam_damp_cutoff);
 
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
+	ClassDB::bind_method(D_METHOD("set_node_radius", "radius"), &SoftBodySim::set_node_radius);
+	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform"),
+	                     &SoftBodySim::add_collider);
 
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &SoftBodySim::advance);
 
