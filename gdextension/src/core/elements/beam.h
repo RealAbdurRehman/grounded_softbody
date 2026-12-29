@@ -1,7 +1,15 @@
 #pragma once
 
+#include <algorithm>
+
 #include <cmath>
 #include <cstdint>
+
+enum BeamType : uint8_t {
+	BEAM_NORMAL,
+	BEAM_SUPPORT, // Only pushes
+	BEAM_ROPE     // Only pulls
+};
 
 // Damped spring between two nodes
 struct Beam {
@@ -18,6 +26,24 @@ struct Beam {
 	float deform = INFINITY;   // Force that bends beam
 	float strength = INFINITY; // Force that snaps beam
 
-	float plastic = 1.0f; // Share of a bend that stays
+	float plastic = 1.0f;   // Share of a bend that stays
+	float reach = INFINITY; // Support beams snap past this stretch
+
+	BeamType type = BEAM_NORMAL;
 	bool broken = false;
 };
+
+inline bool is_slack(const Beam &beam, float length) {
+	return (beam.type == BEAM_ROPE && length <= beam.rest) ||
+	       (beam.type == BEAM_SUPPORT && length >= beam.rest);
+}
+
+inline float one_way(BeamType type, float tension) {
+	if (type == BEAM_ROPE)
+		return std::max(tension, 0.0f);
+
+	if (type == BEAM_SUPPORT)
+		return std::min(tension, 0.0f);
+
+	return tension;
+}

@@ -9,6 +9,11 @@ void SoftBodySim::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("set_beam_limits", "beam", "deform", "strength", "plastic"),
 	                     &SoftBodySim::set_beam_limits);
+	ClassDB::bind_method(D_METHOD("set_beam_type", "beam", "type", "reach"),
+	                     &SoftBodySim::set_beam_type, DEFVAL(1.0f));
+	ClassDB::bind_method(D_METHOD("set_beam_length", "beam", "length"),
+	                     &SoftBodySim::set_beam_length);
+
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
 
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &SoftBodySim::advance);
@@ -31,8 +36,13 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_node_buffer", "radius", "color", "grabbed"),
 	                     &SoftBodySim::get_node_buffer);
 	ClassDB::bind_method(D_METHOD("get_beam_buffer", "radius", "full_force", "rest", "squashed",
-	                              "stretched", "bent", "broken", "broken_radius"),
+	                              "stretched", "bent", "broken", "broken_radius", "support",
+	                              "rope"),
 	                     &SoftBodySim::get_beam_buffer);
 
 	ClassDB::bind_method(D_METHOD("fade_beam_peaks", "keep"), &SoftBodySim::fade_beam_peaks);
+
+	BIND_ENUM_CONSTANT(BEAM_NORMAL);
+	BIND_ENUM_CONSTANT(BEAM_SUPPORT);
+	BIND_ENUM_CONSTANT(BEAM_ROPE);
 }

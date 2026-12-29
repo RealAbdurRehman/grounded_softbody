@@ -1,6 +1,6 @@
 extends SoftBodyRig
 
-@export var nodes := Vector3i(4, 4, 4)
+@export var nodes := Vector3i(90, 40, 40)
 @export var mass_kg: float = 4.0
 
 @export var spring: float = 600000.0
@@ -12,8 +12,8 @@ extends SoftBodyRig
 
 @export var friction: float = 0.8
 
-@export var length_m: float = 1.0
-@export var height_m: float = 3.0
+@export var length_m: float = 3.0
+@export var height_m: float = 4.0
 
 @export var tilt_deg: float = 20.0
 
@@ -46,9 +46,19 @@ func _drop() -> void:
 
 	for a in cells.size():
 		for b in range(a + 1, cells.size()):
-			if (cells[a] - cells[b]).length_squared() <= 3:
-				var beam: int = sim.add_beam(a, b, spring, damp)
-				sim.set_beam_limits(beam, deform, strength, plastic)
+			var apart: int = (cells[a] - cells[b]).length_squared()
+			if apart > 3:
+				continue
+
+			var beam: int = sim.add_beam(a, b, spring, damp)
+			sim.set_beam_limits(beam, deform, strength, plastic)
+
+			var on_side: bool = cells[a].z == cells[b].z and cells[a].z in [0, nodes.z - 1]
+
+			if apart == 3:
+				sim.set_beam_type(beam, SoftBodySim.BEAM_SUPPORT)
+			elif apart == 2 and on_side:
+				sim.set_beam_type(beam, SoftBodySim.BEAM_ROPE)
 
 	sim.set_floor(global_position.y + SoftBodyView.NODE_RADIUS, friction)
 

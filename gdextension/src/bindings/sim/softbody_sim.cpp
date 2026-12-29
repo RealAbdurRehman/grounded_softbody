@@ -25,6 +25,25 @@ void SoftBodySim::set_beam_limits(int p_beam, float p_deform, float p_strength, 
 	beam.plastic = p_plastic;
 }
 
+void SoftBodySim::set_beam_type(int p_beam, BeamType p_type, float p_reach) {
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+	ERR_FAIL_INDEX(p_type, BEAM_ROPE + 1);
+	ERR_FAIL_COND_MSG(p_reach < 0.0f, "Reach can't be below zero.");
+
+	Beam &beam = lattice.beams[p_beam];
+	beam.type = p_type;
+	beam.reach = p_reach;
+}
+
+void SoftBodySim::set_beam_length(int p_beam, float p_length) {
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+	ERR_FAIL_COND_MSG(p_length <= 0.0f, "Beam length must be above zero.");
+
+	Beam &beam = lattice.beams[p_beam];
+	beam.rest = p_length;
+	beam.original = p_length;
+}
+
 void SoftBodySim::set_floor(float p_height, float p_friction) {
 	solver.floor = {p_height, p_friction};
 }

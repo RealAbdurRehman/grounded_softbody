@@ -14,12 +14,23 @@ void apply_beam_forces(Lattice &lattice) {
 		if (current < MIN_LENGTH)
 			continue;
 
+		const bool one_sided = beam.type != BEAM_NORMAL;
+		if (one_sided && is_slack(beam, current)) {
+			if (beam.type == BEAM_SUPPORT && current > beam.original * (1.0f + beam.reach))
+				beam.broken = true;
+
+			continue;
+		}
+
 		const Vec3 normal = axis * (1.0f / current);
 		const float rate = dot(lattice.velocity[beam.b] - lattice.velocity[beam.a], normal);
 
 		apply_yield(beam, current);
 
-		const float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		if (one_sided)
+			tension = one_way(beam.type, tension);
+
 		if (std::fabs(tension) > beam.strength) {
 			beam.broken = true;
 			continue;

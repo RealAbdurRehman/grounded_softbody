@@ -4,6 +4,7 @@
 #include "core/solver.h"
 
 #include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/core/binder_common.hpp>
 
 using namespace godot;
 
@@ -22,6 +23,9 @@ class SoftBodySim : public RefCounted {
 	int add_beam(int p_a, int p_b, float p_spring, float p_damp);
 
 	void set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic);
+	void set_beam_type(int p_beam, BeamType p_type, float p_reach);
+	void set_beam_length(int p_beam, float p_length);
+
 	void set_floor(float p_height, float p_friction);
 
 	int advance(double p_delta);
@@ -42,7 +46,10 @@ class SoftBodySim : public RefCounted {
 	PackedFloat32Array get_node_buffer(float p_radius, Color p_color, Color p_grabbed) const;
 	PackedFloat32Array get_beam_buffer(float p_radius, float p_full_force, Color p_rest,
 	                                   Color p_squashed, Color p_stretched, Color p_bent,
-	                                   Color p_broken, float p_broken_radius) const;
+	                                   Color p_broken, float p_broken_radius, Color p_support,
+	                                   Color p_rope) const;
 
 	void fade_beam_peaks(float p_keep);
 };
+
+VARIANT_ENUM_CAST(BeamType);

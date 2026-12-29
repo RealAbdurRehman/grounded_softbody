@@ -16,6 +16,8 @@ const STRETCHED_COLOR := Color(0.15, 0.42, 0.85)
 const GRABBED_COLOR := Color(1.0, 0.66, 0.12)
 const BENT_COLOR := Color(0.42, 0.25, 0.17)
 const BROKEN_COLOR := Color(0.55, 0.1, 0.08)
+const SUPPORT_COLOR := Color(0.33, 0.5, 0.38)
+const ROPE_COLOR := Color(0.72, 0.52, 0.24)
 
 var sim: SoftBodySim
 
@@ -61,6 +63,8 @@ func _process(delta: float) -> void:
 			BENT_COLOR,
 			BROKEN_COLOR,
 			BROKEN_RADIUS if show_broken else 0.0,
+			SUPPORT_COLOR,
+			ROPE_COLOR,
 		),
 	)
 
