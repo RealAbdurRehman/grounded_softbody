@@ -5,6 +5,7 @@
 #include <algorithm>
 
 constexpr float MIN_REST_SHARE = 0.1f;
+constexpr float SQUASH_SNAP_SHARE = 0.32f;
 
 inline void apply_yield(Beam &beam, float length) {
 	const float elastic = beam.spring * (length - beam.rest);

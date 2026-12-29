@@ -32,7 +32,11 @@ void apply_beam_forces(Lattice &lattice) {
 		if (one_sided)
 			tension = one_way(beam.type, tension);
 
-		if (std::fabs(beam.spring * (current - beam.rest)) > beam.strength) {
+		const bool squashed = beam.type == BEAM_NORMAL && current < beam.rest;
+		const bool snaps = squashed
+		                       ? beam.rest < beam.original * SQUASH_SNAP_SHARE
+		                       : std::fabs(beam.spring * (current - beam.rest)) > beam.strength;
+		if (snaps) {
 			beam.broken = true;
 			continue;
 		}
