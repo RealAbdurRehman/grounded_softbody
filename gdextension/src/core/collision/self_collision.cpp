@@ -77,7 +77,7 @@ Vec3 weights_at(Vec3 p, Vec3 a, Vec3 b, Vec3 c, bool &on_face) {
 	return {1.0f - v - w, v, w};
 }
 
-// Surface thickness
+// Triangle thickness
 float reach_of(const Triangle &triangle, float radius) {
 	return std::min(radius, 0.5f * triangle.shortest);
 }

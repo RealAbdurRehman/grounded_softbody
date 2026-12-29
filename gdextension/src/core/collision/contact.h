@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+// Stops motion into a surface and adds friction
 inline bool contact(Vec3 &v, Vec3 normal, float depth, float friction,
                     float push = PUSH_OUT_SPEED) {
 	const float lowest = std::min(depth / DT, push);
