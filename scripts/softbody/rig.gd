@@ -30,7 +30,7 @@ func simulate(sim: SoftBodySim) -> void:
 	_grab.sim = sim
 
 
-func _add_colliders(sim: SoftBodySim):
+func _add_colliders(sim: SoftBodySim) -> void:
 	sim.set_node_radius(SoftBodyView.NODE_RADIUS)
 
 	for node: Node in get_tree().root.find_children("*", "CollisionShape3D", true, false):

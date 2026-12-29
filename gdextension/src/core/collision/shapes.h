@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <vector>
 
-enum ShapteType : uint8_t { SHAPE_BOX, SHAPE_SPHERE, SHAPE_CYLINDER, SHAPE_HULL };
+enum ShapeType : uint8_t { SHAPE_BOX, SHAPE_SPHERE, SHAPE_CYLINDER, SHAPE_HULL };
 
 struct Face {
 	Vec3 normal;
@@ -18,7 +18,7 @@ struct Edge {
 };
 
 struct Shape {
-	ShapteType type = SHAPE_BOX;
+	ShapeType type = SHAPE_BOX;
 	double centre[3] = {0.0, 0.0, 0.0};
 
 	Vec3 axis_x = {1.0f, 0.0f, 0.0f};
