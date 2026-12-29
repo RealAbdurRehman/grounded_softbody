@@ -2,6 +2,17 @@
 
 #include "core/common/constants.h"
 
+void accelerate(Lattice &lattice) {
+	const size_t count = lattice.position.size();
+	for (size_t i = 0; i < count; i++) {
+		Vec3 v = lattice.velocity[i] + lattice.force[i] * (DT * lattice.inv_mass[i]);
+		v.y -= GRAVITY * DT;
+
+		lattice.velocity[i] = v;
+		lattice.force[i] = {};
+	}
+}
+
 void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders) {
 	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
 	const float loss = floor.rolling * lattice.floor_push;
@@ -11,9 +22,7 @@ void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders)
 
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
-		Vec3 v = lattice.velocity[i] + lattice.force[i] * (DT * lattice.inv_mass[i]);
-		v.y -= GRAVITY * DT;
-
+		Vec3 v = lattice.velocity[i];
 		const float falling = v.y;
 
 		bool held = false;
@@ -34,7 +43,6 @@ void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders)
 
 		lattice.velocity[i] = v;
 		lattice.position[i] = lattice.position[i] + v * DT;
-		lattice.force[i] = {};
 	}
 
 	lattice.floor_push = mass > 0.0f ? pushed / mass : 0.0f;

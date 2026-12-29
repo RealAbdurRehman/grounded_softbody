@@ -15,6 +15,16 @@ int SoftBodySim::add_beam(int p_a, int p_b, float p_spring, float p_damp) {
 	return lattice.add_beam(p_a, p_b, p_spring, p_damp);
 }
 
+int SoftBodySim::add_triangle(int p_a, int p_b, int p_c) {
+	ERR_FAIL_INDEX_V(p_a, lattice.position.size(), -1);
+	ERR_FAIL_INDEX_V(p_b, lattice.position.size(), -1);
+	ERR_FAIL_INDEX_V(p_c, lattice.position.size(), -1);
+	ERR_FAIL_COND_V_MSG(p_a == p_b || p_b == p_c || p_c == p_a, -1,
+	                    "A triangle needs three different nodes.");
+
+	return lattice.add_triangle(p_a, p_b, p_c);
+}
+
 void SoftBodySim::set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic) {
 	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
 	ERR_FAIL_COND_MSG(p_deform <= 0.0f || p_strength <= 0.0f, "Beam limits must be above zero.");

@@ -2,6 +2,7 @@
 
 #include "core/common/vec3.h"
 #include "core/elements/beam.h"
+#include "core/elements/triangle.h"
 
 #include <vector>
 
@@ -14,6 +15,7 @@ struct Lattice {
 	std::vector<float> inv_mass; // 1 / mass
 
 	std::vector<Beam> beams;
+	std::vector<Triangle> triangles;
 
 	float floor_push = 0.0f;
 
@@ -21,6 +23,7 @@ struct Lattice {
 
 	int add_node(double x, double y, double z, float mass); // Returns node index
 	int add_beam(int a, int b, float spring, float damp);   // Returns beam index
+	int add_triangle(int a, int b, int c);
 
 	Vec3 to_local(double x, double y, double z) const;
 	void recentre(); // Keeps floats precise

@@ -2,6 +2,7 @@
 
 #include "core/collision/colliders.h"
 #include "core/collision/floor.h"
+#include "core/collision/self_collision.h"
 
 #include "core/interaction/grab.h"
 
@@ -11,6 +12,7 @@
 struct Solver {
 	Floor floor;
 	Colliders colliders;
+	SelfCollision self_collision;
 
 	Grab grab;
 
@@ -20,5 +22,5 @@ struct Solver {
 	int advance(Lattice &lattice, double delta);
 
   private:
-	void step(Lattice &lattice) const;
+	void step(Lattice &lattice);
 };

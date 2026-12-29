@@ -22,6 +22,7 @@ class SoftBodySim : public RefCounted {
   public:
 	int add_node(Vector3 p_position, float p_mass);
 	int add_beam(int p_a, int p_b, float p_spring, float p_damp);
+	int add_triangle(int p_a, int p_b, int p_c);
 
 	void set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic);
 	void set_beam_type(int p_beam, BeamType p_type, float p_reach);

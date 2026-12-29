@@ -19,6 +19,8 @@ extends SoftBodyRig
 
 @export var tilt_deg: float = 20.0
 
+@export var self_collision: bool = true
+
 
 func _ready() -> void:
 	super()
@@ -53,6 +55,39 @@ func _drop() -> void:
 				sim.set_beam_limits(beam, deform, strength, plastic)
 				sim.set_beam_damp_cutoff(beam, damp_cutoff_hz)
 
+	if self_collision:
+		_add_skin(sim)
+
 	sim.set_floor(global_position.y + SoftBodyView.NODE_RADIUS, friction)
 
 	simulate(sim)
+
+
+func _add_skin(sim: SoftBodySim) -> void:
+	for axis: int in 3:
+		var u: int = (axis + 1) % 3
+		var v: int = (axis + 2) % 3
+
+		for side: int in [0, nodes[axis] - 1]:
+			for i: int in nodes[u] - 1:
+				for j: int in nodes[v] - 1:
+					var cell := Vector3i.ZERO
+					cell[axis] = side
+
+					cell[u] = i
+					cell[v] = j
+
+					var step_u := Vector3i.ZERO
+					var step_v := Vector3i.ZERO
+					step_u[u] = 1
+					step_v[v] = 1
+
+					var corner: int = _node_at(cell)
+					var opposite: int = _node_at(cell + step_u + step_v)
+
+					sim.add_triangle(corner, _node_at(cell + step_u), opposite)
+					sim.add_triangle(corner, opposite, _node_at(cell + step_v))
+
+
+func _node_at(cell: Vector3i) -> int:
+	return (cell.x * nodes.y + cell.y) * nodes.z + cell.z

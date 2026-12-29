@@ -28,6 +28,31 @@ int Lattice::add_beam(int a, int b, float spring, float damp) {
 	return static_cast<int>(beams.size()) - 1;
 }
 
+int Lattice::add_triangle(int a, int b, int c) {
+	Triangle triangle = {a, b, c};
+
+	const int ends[3][2] = {{a, b}, {b, c}, {c, a}};
+	for (int side = 0; side < 3; side++) {
+		for (size_t i = 0; i < beams.size(); i++) {
+			const Beam &beam = beams[i];
+			if ((beam.a == ends[side][0] && beam.b == ends[side][1]) ||
+			    (beam.a == ends[side][1] && beam.b == ends[side][0])) {
+				triangle.edges[side] = static_cast<int32_t>(i);
+
+				break;
+			}
+		}
+	}
+
+	triangle.shortest =
+	    std::min({length(position[b] - position[a]), length(position[c] - position[b]),
+		          length(position[a] - position[c])});
+
+	triangles.push_back(triangle);
+
+	return static_cast<int>(triangles.size()) - 1;
+}
+
 Vec3 Lattice::to_local(double x, double y, double z) const {
 	return {static_cast<float>(x - origin[0]), static_cast<float>(y - origin[1]),
 	        static_cast<float>(z - origin[2])};

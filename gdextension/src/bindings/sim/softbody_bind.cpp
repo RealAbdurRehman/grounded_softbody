@@ -6,6 +6,7 @@
 void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_node", "position", "mass"), &SoftBodySim::add_node);
 	ClassDB::bind_method(D_METHOD("add_beam", "a", "b", "spring", "damp"), &SoftBodySim::add_beam);
+	ClassDB::bind_method(D_METHOD("add_triangle", "a", "b", "c"), &SoftBodySim::add_triangle);
 
 	ClassDB::bind_method(D_METHOD("set_beam_limits", "beam", "deform", "strength", "plastic"),
 	                     &SoftBodySim::set_beam_limits);

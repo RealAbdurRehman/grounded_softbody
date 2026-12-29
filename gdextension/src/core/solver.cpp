@@ -33,9 +33,12 @@ int Solver::advance(Lattice &lattice, double delta) {
 	return steps;
 }
 
-void Solver::step(Lattice &lattice) const {
+void Solver::step(Lattice &lattice) {
 	apply_beam_forces(lattice);
 
 	grab.apply(lattice, floor);
+	accelerate(lattice);
+
+	self_collision.resolve(lattice, colliders.radius, floor.friction);
 	integrate(lattice, floor, colliders);
 }

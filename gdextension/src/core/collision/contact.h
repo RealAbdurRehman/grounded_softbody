@@ -5,8 +5,9 @@
 
 #include <algorithm>
 
-inline bool contact(Vec3 &v, Vec3 normal, float depth, float friction) {
-	const float lowest = std::min(depth / DT, PUSH_OUT_SPEED);
+inline bool contact(Vec3 &v, Vec3 normal, float depth, float friction,
+                    float push = PUSH_OUT_SPEED) {
+	const float lowest = std::min(depth / DT, push);
 	const float into = dot(v, normal);
 	if (!(into < lowest))
 		return false;
