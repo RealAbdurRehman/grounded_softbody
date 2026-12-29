@@ -730,7 +730,6 @@ script = ExtResource("1_tefeu")
 
 [node name="DropTest" type="Node3D" parent="." unique_id=1674685526]
 script = ExtResource("2_o6xl0")
-height_m = 8.0
 
 [node name="Objects" type="Node3D" parent="." unique_id=2070510250]
 

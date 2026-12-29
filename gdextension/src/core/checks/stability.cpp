@@ -20,8 +20,8 @@ float beam_stability(const Lattice &lattice) {
 		spring[beam.a] += beam.spring;
 		spring[beam.b] += beam.spring;
 
-		damp[beam.a] += beam.damp;
-		damp[beam.b] += beam.damp;
+		damp[beam.a] += fast_damp(beam);
+		damp[beam.b] += fast_damp(beam);
 	}
 
 	float worst = 0.0f;

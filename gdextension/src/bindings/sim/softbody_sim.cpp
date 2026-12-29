@@ -1,4 +1,5 @@
 #include "bindings/sim/softbody_sim.h"
+#include "core/common/constants.h"
 
 int SoftBodySim::add_node(Vector3 p_position, float p_mass) {
 	ERR_FAIL_COND_V_MSG(p_mass <= 0.0f, -1, "Node mass must be above zero.");
@@ -42,6 +43,15 @@ void SoftBodySim::set_beam_length(int p_beam, float p_length) {
 	Beam &beam = lattice.beams[p_beam];
 	beam.rest = p_length;
 	beam.original = p_length;
+}
+
+void SoftBodySim::set_beam_damp_cutoff(int p_beam, float p_hz) {
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+	ERR_FAIL_COND_MSG(p_hz < 0.0f, "Damp cutoff can't be below zero.");
+
+	Beam &beam = lattice.beams[p_beam];
+	beam.damp_blend = p_hz > 0.0f ? 1.0f - std::exp(-TAU * p_hz * DT) : 1.0f;
+	beam.damp_speed = 0.0f;
 }
 
 void SoftBodySim::set_floor(float p_height, float p_friction) {

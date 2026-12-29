@@ -13,6 +13,8 @@ void SoftBodySim::_bind_methods() {
 	                     &SoftBodySim::set_beam_type, DEFVAL(1.0f));
 	ClassDB::bind_method(D_METHOD("set_beam_length", "beam", "length"),
 	                     &SoftBodySim::set_beam_length);
+	ClassDB::bind_method(D_METHOD("set_beam_damp_cutoff", "beam", "hz"),
+	                     &SoftBodySim::set_beam_damp_cutoff);
 
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
 

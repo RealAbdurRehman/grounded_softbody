@@ -25,6 +25,7 @@ class SoftBodySim : public RefCounted {
 	void set_beam_limits(int p_beam, float p_deform, float p_strength, float p_plastic);
 	void set_beam_type(int p_beam, BeamType p_type, float p_reach);
 	void set_beam_length(int p_beam, float p_length);
+	void set_beam_damp_cutoff(int p_beam, float p_hz);
 
 	void set_floor(float p_height, float p_friction);
 

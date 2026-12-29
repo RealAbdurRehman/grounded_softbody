@@ -19,6 +19,7 @@ void apply_beam_forces(Lattice &lattice) {
 			if (beam.type == BEAM_SUPPORT && current > beam.original * (1.0f + beam.reach))
 				beam.broken = true;
 
+			beam.damp_speed = 0.0f;
 			continue;
 		}
 
@@ -27,11 +28,11 @@ void apply_beam_forces(Lattice &lattice) {
 
 		apply_yield(beam, current);
 
-		float tension = beam.spring * (current - beam.rest) + beam.damp * rate;
+		float tension = beam.spring * (current - beam.rest) + beam.damp * damping_speed(beam, rate);
 		if (one_sided)
 			tension = one_way(beam.type, tension);
 
-		if (std::fabs(tension) > beam.strength) {
+		if (std::fabs(beam.spring * (current - beam.rest)) > beam.strength) {
 			beam.broken = true;
 			continue;
 		}

@@ -4,6 +4,7 @@ constexpr double STEP = 0.0005; // 2000 steps per second
 constexpr float DT = static_cast<float>(STEP);
 
 constexpr float GRAVITY = 9.81f;
+constexpr float TAU = 6.28318531f;
 
 constexpr float MIN_LENGTH = 0.0001f;  // Shorter beams are skipped
 constexpr float PUSH_OUT_SPEED = 1.0f; // How fast a sunken node is pushed out
