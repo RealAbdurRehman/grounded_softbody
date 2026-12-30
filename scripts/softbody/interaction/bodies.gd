@@ -55,8 +55,6 @@ func _send(sim: SoftBodySim, body: PhysicsBody3D) -> void:
 	var inertia := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)
 	var gravity := Vector3.ZERO
 
-	var friction: float = 1.0
-
 	if movable:
 		if rigid.max_contacts_reported < MAX_CONTACTS:
 			rigid.max_contacts_reported = MAX_CONTACTS
@@ -65,9 +63,6 @@ func _send(sim: SoftBodySim, body: PhysicsBody3D) -> void:
 
 		inertia = state.inverse_inertia_tensor
 		gravity = state.total_gravity
-
-		if rigid.physics_material_override:
-			friction = rigid.physics_material_override.friction
 
 	var id: int = body.get_instance_id()
 	var frame: Transform3D = state.transform.orthonormalized()
@@ -81,7 +76,7 @@ func _send(sim: SoftBodySim, body: PhysicsBody3D) -> void:
 		state.linear_velocity,
 		state.angular_velocity,
 		gravity,
-		friction,
+		GroundType.values(body.get(&"physics_material_override")),
 	)
 
 	if added:

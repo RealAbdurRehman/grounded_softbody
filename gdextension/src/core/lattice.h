@@ -13,6 +13,7 @@ struct Lattice {
 
 	std::vector<Vec3> force;     // Zeroed each step
 	std::vector<float> inv_mass; // 1 / mass
+	std::vector<float> grip;
 
 	std::vector<Beam> beams;
 	std::vector<Triangle> triangles;

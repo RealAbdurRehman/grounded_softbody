@@ -1,0 +1,433 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://gkg4cjl5mtnu" path="res://assets/world/panel_albedo.res" id="1_albedo"]
+[ext_resource type="Texture2D" uid="uid://b1gwoeq1bkirl" path="res://assets/world/panel_normal.res" id="2_normal"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/asphalt.tres" id="3_asphalt"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/rock.tres" id="3_rock"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/metal.tres" id="3_metal"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/gravel.tres" id="3_gravel"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/dirt.tres" id="3_dirt"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/grass.tres" id="3_grass"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/sand.tres" id="3_sand"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/mud.tres" id="3_mud"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/snow.tres" id="3_snow"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/ice.tres" id="3_ice"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_lane"]
+size = Vector3(5, 0.1, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lane"]
+size = Vector3(5, 0.1, 44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
+albedo_color = Color(0.16, 0.16, 0.17, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock"]
+albedo_color = Color(0.37, 0.35, 0.32, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 0.95
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.42, 0.45, 0.49, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic = 0.6
+metallic_specular = 0.25
+roughness = 0.45
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gravel"]
+albedo_color = Color(0.52, 0.48, 0.42, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 1.0
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dirt"]
+albedo_color = Color(0.38, 0.27, 0.18, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 1.0
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
+albedo_color = Color(0.27, 0.34, 0.16, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 1.0
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sand"]
+albedo_color = Color(0.68, 0.58, 0.41, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 1.0
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mud"]
+albedo_color = Color(0.2, 0.15, 0.1, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 0.55
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_snow"]
+albedo_color = Color(0.82, 0.84, 0.86, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 0.8
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ice"]
+albedo_color = Color(0.6, 0.71, 0.78, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic_specular = 0.25
+roughness = 0.15
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[node name="Grounds" type="Node3D"]
+
+[node name="Asphalt" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, -0.045, 0)
+physics_material_override = ExtResource("3_asphalt")
+
+[node name="Mesh" type="MeshInstance3D" parent="Asphalt"]
+material_override = SubResource("StandardMaterial3D_asphalt")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Asphalt"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Asphalt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Asphalt"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Asphalt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Asphalt"
+font_size = 96
+outline_size = 16
+
+[node name="Rock" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, -0.045, 0)
+physics_material_override = ExtResource("3_rock")
+
+[node name="Mesh" type="MeshInstance3D" parent="Rock"]
+material_override = SubResource("StandardMaterial3D_rock")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Rock"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Rock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Rock"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Rock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Rock"
+font_size = 96
+outline_size = 16
+
+[node name="Metal" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, -0.045, 0)
+physics_material_override = ExtResource("3_metal")
+
+[node name="Mesh" type="MeshInstance3D" parent="Metal"]
+material_override = SubResource("StandardMaterial3D_metal")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Metal"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Metal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Metal"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Metal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Metal"
+font_size = 96
+outline_size = 16
+
+[node name="Gravel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, -0.045, 0)
+physics_material_override = ExtResource("3_gravel")
+
+[node name="Mesh" type="MeshInstance3D" parent="Gravel"]
+material_override = SubResource("StandardMaterial3D_gravel")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Gravel"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Gravel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Gravel"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Gravel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Gravel"
+font_size = 96
+outline_size = 16
+
+[node name="Dirt" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.0, -0.045, 0)
+physics_material_override = ExtResource("3_dirt")
+
+[node name="Mesh" type="MeshInstance3D" parent="Dirt"]
+material_override = SubResource("StandardMaterial3D_dirt")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Dirt"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Dirt"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Dirt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Dirt"
+font_size = 96
+outline_size = 16
+
+[node name="Grass" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, -0.045, 0)
+physics_material_override = ExtResource("3_grass")
+
+[node name="Mesh" type="MeshInstance3D" parent="Grass"]
+material_override = SubResource("StandardMaterial3D_grass")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Grass"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Grass"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Grass"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Grass"
+font_size = 96
+outline_size = 16
+
+[node name="Sand" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.0, -0.045, 0)
+physics_material_override = ExtResource("3_sand")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sand"]
+material_override = SubResource("StandardMaterial3D_sand")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Sand"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Sand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Sand"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Sand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Sand"
+font_size = 96
+outline_size = 16
+
+[node name="Mud" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, -0.045, 0)
+physics_material_override = ExtResource("3_mud")
+
+[node name="Mesh" type="MeshInstance3D" parent="Mud"]
+material_override = SubResource("StandardMaterial3D_mud")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Mud"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Mud"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Mud"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Mud"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Mud"
+font_size = 96
+outline_size = 16
+
+[node name="Snow" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.0, -0.045, 0)
+physics_material_override = ExtResource("3_snow")
+
+[node name="Mesh" type="MeshInstance3D" parent="Snow"]
+material_override = SubResource("StandardMaterial3D_snow")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Snow"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Snow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Snow"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Snow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Snow"
+font_size = 96
+outline_size = 16
+
+[node name="Ice" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.0, -0.045, 0)
+physics_material_override = ExtResource("3_ice")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ice"]
+material_override = SubResource("StandardMaterial3D_ice")
+mesh = SubResource("BoxMesh_lane")
+
+[node name="Shape" type="CollisionShape3D" parent="Ice"]
+shape = SubResource("BoxShape3D_lane")
+
+[node name="NearName" type="Label3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Ice"
+font_size = 96
+outline_size = 16
+
+[node name="FarName" type="Label3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -22.6)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(0.92, 0.92, 0.9, 1)
+text = "Ice"
+font_size = 96
+outline_size = 16

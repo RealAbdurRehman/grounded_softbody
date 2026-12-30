@@ -42,8 +42,8 @@ void Solver::step(Lattice &lattice) {
 	accelerate(lattice);
 	bodies.accelerate();
 
-	self_collision.resolve(lattice, colliders.radius, floor.friction);
-	skin.push(lattice, floor.friction);
+	self_collision.resolve(lattice, colliders.radius);
+	skin.push(lattice);
 	integrate(lattice, floor, colliders, bodies);
 	bodies.move();
 }

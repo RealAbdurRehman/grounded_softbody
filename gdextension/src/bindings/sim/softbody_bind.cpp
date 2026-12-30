@@ -18,12 +18,13 @@ void SoftBodySim::_bind_methods() {
 	                     &SoftBodySim::set_beam_damp_cutoff);
 
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
+	ClassDB::bind_method(D_METHOD("set_node_grip", "node", "grip"), &SoftBodySim::set_node_grip);
 	ClassDB::bind_method(D_METHOD("set_node_radius", "radius"), &SoftBodySim::set_node_radius);
-	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform"),
+	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform", "grip"),
 	                     &SoftBodySim::add_collider);
 
 	ClassDB::bind_method(D_METHOD("set_body", "id", "transform", "centre", "inv_mass", "inertia",
-	                              "velocity", "spin", "gravity", "friction"),
+	                              "velocity", "spin", "gravity", "grip"),
 	                     &SoftBodySim::set_body);
 	ClassDB::bind_method(D_METHOD("add_body_shape", "id", "shape", "transform"),
 	                     &SoftBodySim::add_body_shape);

@@ -1,0 +1,10 @@
+[gd_resource type="PhysicsMaterial" script_class="GroundType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/softbody/ground_type.gd" id="1_ground"]
+
+[resource]
+friction = 0.4
+script = ExtResource("1_ground")
+still_grip = 0.65
+stribeck_speed = 6.0
+speed_grip = 0.004

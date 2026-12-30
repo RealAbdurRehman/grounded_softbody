@@ -22,20 +22,26 @@ void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders,
 
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
+		const float own = lattice.grip[i];
+
 		Vec3 v = lattice.velocity[i];
-		bodies.push(v, lattice.position[i], lattice.inv_mass[i], colliders.radius, floor.friction);
+		bodies.push(v, lattice.position[i], lattice.inv_mass[i], colliders.radius, own);
 
 		const float falling = v.y;
 
 		bool held = false;
 		if (colliders.busy()) {
 			Vec3 hit = v;
-			held = colliders.collide(hit, lattice.position[i], floor.friction);
+			held = colliders.collide(hit, lattice.position[i], own);
 
 			v = hit;
 		}
 
-		v = floor_contact(v, floor_y - lattice.position[i].y, floor.friction);
+		const float depth = floor_y - lattice.position[i].y;
+		if (v.y < depth / DT) {
+			const Grip &ground = colliders.ground_under(lattice.position[i], floor.grip);
+			v = floor_contact(v, depth, ground.scaled(own));
+		}
 
 		if (held || (v.x == 0.0f && v.z == 0.0f))
 			pushed += (v.y - falling) / lattice.inv_mass[i];

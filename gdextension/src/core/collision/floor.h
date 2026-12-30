@@ -8,13 +8,14 @@
 
 struct Floor {
 	float height = 0.0f;
-	float friction = 1.0f;
+
+	Grip grip;
 	float rolling = 0.05f; // Rolling resistance
 };
 
-inline Vec3 floor_contact(Vec3 v, float depth, float friction) {
+inline Vec3 floor_contact(Vec3 v, float depth, const Grip &grip) {
 	if (v.y < std::min(depth / DT, PUSH_OUT_SPEED))
-		contact(v, {0.0f, 1.0f, 0.0f}, depth, friction);
+		contact(v, {0.0f, 1.0f, 0.0f}, depth, grip);
 
 	return v;
 }

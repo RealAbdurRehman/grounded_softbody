@@ -46,8 +46,9 @@ struct Body {
 	Vec3 gravity;
 
 	float inv_mass = 0.0f;
-	float friction = 0.0f;
 	float reach = 0.0f;
+
+	Grip grip;
 
 	Vec3 impulse;
 	Vec3 twist;
@@ -70,6 +71,6 @@ struct Bodies {
 	void begin(const Lattice &lattice, float seconds);
 	void accelerate();
 
-	void push(Vec3 &v, Vec3 position, float inv_mass, float radius, float friction);
+	void push(Vec3 &v, Vec3 position, float inv_mass, float radius, float scale);
 	void move();
 };

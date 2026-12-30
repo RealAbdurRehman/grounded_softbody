@@ -29,13 +29,14 @@ class SoftBodySim : public RefCounted {
 	void set_beam_length(int p_beam, float p_length);
 	void set_beam_damp_cutoff(int p_beam, float p_hz);
 
-	void set_floor(float p_height, float p_friction);
+	void set_floor(float p_height, Vector4 p_grip);
+	void set_node_grip(int p_node, float p_grip);
 	void set_node_radius(float p_radius);
-	void add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform);
+	void add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform, Vector4 p_grip);
 
 	bool set_body(int64_t p_id, Transform3D p_transform, Vector3 p_centre, float p_inv_mass,
 	              Basis p_inertia, Vector3 p_velocity, Vector3 p_spin, Vector3 p_gravity,
-	              float p_friction);
+	              Vector4 p_grip);
 	void add_body_shape(int64_t p_id, const Ref<Shape3D> &p_shape, Transform3D p_transform);
 	void add_body_support(int64_t p_id, Vector3 p_point, Vector3 p_normal, Vector3 p_velocity);
 

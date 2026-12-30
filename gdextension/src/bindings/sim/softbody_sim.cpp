@@ -1,4 +1,6 @@
 #include "bindings/sim/softbody_sim.h"
+#include "bindings/common/convert.h"
+
 #include "core/common/constants.h"
 
 int SoftBodySim::add_node(Vector3 p_position, float p_mass) {
@@ -64,8 +66,15 @@ void SoftBodySim::set_beam_damp_cutoff(int p_beam, float p_hz) {
 	beam.damp_speed = 0.0f;
 }
 
-void SoftBodySim::set_floor(float p_height, float p_friction) {
-	solver.floor = {p_height, p_friction};
+void SoftBodySim::set_floor(float p_height, Vector4 p_grip) {
+	solver.floor = {p_height, to_grip(p_grip)};
+}
+
+void SoftBodySim::set_node_grip(int p_node, float p_grip) {
+	ERR_FAIL_INDEX(p_node, lattice.position.size());
+	ERR_FAIL_COND_MSG(p_grip < 0.0f, "Node grip can't be below zero.");
+
+	lattice.grip[p_node] = p_grip;
 }
 
 int SoftBodySim::advance(double p_delta) {

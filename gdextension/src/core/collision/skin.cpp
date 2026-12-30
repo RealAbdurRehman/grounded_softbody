@@ -184,7 +184,7 @@ void Skin::place(const Near &other, Vec3 &centre, Axes &turn) {
 	centre = other.body->position + turn.out(own);
 }
 
-void Skin::push(Lattice &lattice, float friction) {
+void Skin::push(Lattice &lattice) {
 	for (size_t i = 0; i < count; i++) {
 		const Near &other = near[i];
 
@@ -193,8 +193,10 @@ void Skin::push(Lattice &lattice, float friction) {
 
 		place(other, centre, turn);
 
+		const Grip &grip = other.body ? other.body->grip : other.shape->grip;
+
 		for (const Corner &corner : other.shape->corners)
-			touch_corner(lattice, other, turn, centre, corner, friction);
+			touch_corner(lattice, other, turn, centre, corner, grip);
 
 		edges.clear();
 		for (const Edge &edge : other.shape->edges)
@@ -202,12 +204,12 @@ void Skin::push(Lattice &lattice, float friction) {
 			                 turn.out(edge.left), turn.out(edge.right)});
 
 		for (const Side &side : other.sides)
-			touch_side(lattice, other, turn, centre, side, friction);
+			touch_side(lattice, other, turn, centre, side, grip);
 	}
 }
 
 void Skin::touch_corner(Lattice &lattice, const Near &other, const Axes &turn, Vec3 centre,
-                        const Corner &corner, float friction) const {
+                        const Corner &corner, const Grip &grip) const {
 	const Vec3 at = centre + turn.out(corner.at);
 	const Vec3 inner = centre + turn.out(corner.inner);
 
@@ -298,11 +300,11 @@ void Skin::touch_corner(Lattice &lattice, const Near &other, const Axes &turn, V
 	const float thickness = reach_of(triangle, radius);
 	const Spot spot = {{triangle.a, triangle.b, triangle.c}, {w.x, w.y, w.z}};
 
-	press(lattice, body, spot, normal, thickness - (gap - round), friction);
+	press(lattice, body, spot, normal, thickness - (gap - round), grip);
 }
 
 void Skin::touch_side(Lattice &lattice, const Near &other, const Axes &turn, Vec3 centre,
-                      const Side &side, float friction) const {
+                      const Side &side, const Grip &grip) const {
 	if (side.beam >= 0 && lattice.beams[side.beam].broken)
 		return;
 
@@ -352,7 +354,7 @@ void Skin::touch_side(Lattice &lattice, const Near &other, const Axes &turn, Vec
 		const float gap = dot(spot - point, out);
 		if (gap >= 0.0f) {
 			press(lattice, other.body, {{side.a, side.b, side.a}, {1.0f - t, t, 0.0f}}, out * -1.0f,
-			      thickness - gap, friction);
+			      thickness - gap, grip);
 
 			continue;
 		}
@@ -372,20 +374,23 @@ void Skin::touch_side(Lattice &lattice, const Near &other, const Axes &turn, Vec
 
 		const float t = deep[i].along;
 		press(lattice, other.body, {{side.a, side.b, side.a}, {1.0f - t, t, 0.0f}}, deep[i].normal,
-		      thickness - deep[i].gap, friction);
+		      thickness - deep[i].gap, grip);
 	}
 }
 
 void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, float depth,
-                 float friction) const {
+                 const Grip &grip) const {
 	Vec3 point;
 	Vec3 skin;
 	float share = 0.0f;
+	float rough = 0.0f;
 
 	for (int i = 0; i < 3; i++) {
 		point = point + lattice.position[spot.node[i]] * spot.share[i];
 		skin = skin + lattice.velocity[spot.node[i]] * spot.share[i];
+
 		share += spot.share[i] * spot.share[i] * lattice.inv_mass[spot.node[i]];
+		rough += spot.share[i] * lattice.grip[spot.node[i]];
 	}
 
 	const Vec3 arm = body ? point - body->position : Vec3{};
@@ -404,7 +409,7 @@ void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, fl
 		return body ? pushed * share + body->give(arm, pushed) : pushed * share;
 	};
 
-	const Vec3 impulse = impulse_for(relative, normal, target, friction, give);
+	const Vec3 impulse = impulse_for(relative, normal, target, grip.scaled(rough), give);
 
 	for (int i = 0; i < 3; i++) {
 		const int32_t node = spot.node[i];

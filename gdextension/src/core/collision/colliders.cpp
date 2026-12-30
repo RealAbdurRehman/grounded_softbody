@@ -7,10 +7,20 @@
 
 namespace {
 constexpr float GATHER_SLACK = 0.5f;
+
+constexpr float FLUSH = 0.02f;
+constexpr float LEVEL = 0.999f;
+
+bool paints_floor(const Shape &shape, float above) {
+	return shape.own_grip && shape.type == SHAPE_BOX && shape.axis_y.y > LEVEL &&
+	       std::fabs(above + shape.half.y) <= FLUSH;
+}
 } // namespace
 
 void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds) {
 	near.clear();
+	painted.clear();
+
 	if (shapes.empty() || lattice.position.empty())
 		return;
 
@@ -32,19 +42,37 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 		const Vec3 centre = lattice.to_local(shape.centre[0], shape.centre[1], shape.centre[2]);
 		const Vec3 reach = shape.reach + Vec3{slack, slack, slack};
 
-		if (centre.y + shape.reach.y + radius <= floor_y + MIN_LENGTH)
+		if (centre.x - reach.x > high.x || centre.x + reach.x < low.x ||
+		    centre.z - reach.z > high.z || centre.z + reach.z < low.z)
 			continue;
 
-		if (centre.x - reach.x > high.x || centre.x + reach.x < low.x ||
-		    centre.y - reach.y > high.y || centre.y + reach.y < low.y ||
-		    centre.z - reach.z > high.z || centre.z + reach.z < low.z)
+		if (paints_floor(shape, centre.y + radius - floor_y)) {
+			painted.push_back({&shape, centre});
+
+			continue;
+		}
+
+		if (centre.y + shape.reach.y + radius <= floor_y + MIN_LENGTH ||
+		    centre.y - reach.y > high.y || centre.y + reach.y < low.y)
 			continue;
 
 		near.push_back({&shape, centre});
 	}
 }
 
-bool Colliders::collide(Vec3 &v, Vec3 position, float friction) const {
+const Grip &Colliders::ground_under(Vec3 position, const Grip &otherwise) const {
+	for (const Near &patch : painted) {
+		const Vec3 out = position - patch.centre;
+
+		if (std::fabs(dot(out, patch.shape->axis_x)) <= patch.shape->half.x &&
+		    std::fabs(dot(out, patch.shape->axis_z)) <= patch.shape->half.z)
+			return patch.shape->grip;
+	}
+
+	return otherwise;
+}
+
+bool Colliders::collide(Vec3 &v, Vec3 position, float scale) const {
 	bool held = false;
 
 	for (const Near &other : near) {
@@ -62,7 +90,7 @@ bool Colliders::collide(Vec3 &v, Vec3 position, float friction) const {
 			continue;
 
 		const float depth = radius - distance + dot(v, normal) * DT;
-		held |= contact(v, normal, depth, friction);
+		held |= contact(v, normal, depth, other.shape->grip.scaled(scale));
 	}
 
 	return held;

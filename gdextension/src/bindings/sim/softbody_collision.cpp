@@ -55,15 +55,21 @@ bool make_shape(const Ref<Shape3D> &p_shape, Transform3D p_transform, Shape &sha
 }
 } // namespace
 
-void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform) {
+void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform,
+                               Vector4 p_grip) {
 	Shape shape;
-	if (make_shape(p_shape, p_transform, shape))
-		solver.colliders.shapes.push_back(shape);
+	if (!make_shape(p_shape, p_transform, shape))
+		return;
+
+	shape.grip = to_grip(p_grip);
+	shape.own_grip = p_grip.x >= 0.0f;
+
+	solver.colliders.shapes.push_back(shape);
 }
 
 bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_centre,
                            float p_inv_mass, Basis p_inertia, Vector3 p_velocity, Vector3 p_spin,
-                           Vector3 p_gravity, float p_friction) {
+                           Vector3 p_gravity, Vector4 p_grip) {
 	Body *body = solver.bodies.find(p_id);
 	const bool added = body == nullptr;
 
@@ -94,7 +100,7 @@ bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_cent
 	body->gravity = to_vec3(p_gravity);
 
 	body->inv_mass = p_inv_mass;
-	body->friction = p_friction;
+	body->grip = to_grip(p_grip);
 
 	body->impulse = {};
 	body->twist = {};

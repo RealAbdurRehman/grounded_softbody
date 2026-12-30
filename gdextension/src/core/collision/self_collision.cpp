@@ -30,7 +30,7 @@ Vec3 highest_of(Vec3 a, Vec3 b) {
 }
 } // namespace
 
-void SelfCollision::resolve(Lattice &lattice, float radius, float friction) {
+void SelfCollision::resolve(Lattice &lattice, float radius) {
 	if (lattice.triangles.empty() || radius <= 0.0f)
 		return;
 
@@ -65,7 +65,7 @@ void SelfCollision::resolve(Lattice &lattice, float radius, float friction) {
 		const float moving = face_ahead[pair.triangle] - face_travel[pair.triangle] +
 		                     ahead[pair.node] - travel[pair.node];
 
-		if (touch(lattice, pair, radius, friction, moving)) {
+		if (touch(lattice, pair, radius, moving)) {
 			hot.push_back(i);
 			pair.wake = 0.0f;
 		} else
@@ -74,7 +74,7 @@ void SelfCollision::resolve(Lattice &lattice, float radius, float friction) {
 
 	for (int pass = 1; pass < PASSES; pass++)
 		for (const int32_t i : hot)
-			touch(lattice, pairs[i], radius, friction, INFINITY);
+			touch(lattice, pairs[i], radius, INFINITY);
 }
 
 Vec3 SelfCollision::Frame::local(Vec3 p) const {
@@ -300,8 +300,7 @@ bool SelfCollision::rebuild(const Lattice &lattice, float radius) {
 	return true;
 }
 
-bool SelfCollision::touch(Lattice &lattice, Pair &pair, float radius, float friction,
-                          float moving) const {
+bool SelfCollision::touch(Lattice &lattice, Pair &pair, float radius, float moving) const {
 	const Triangle &triangle = lattice.triangles[pair.triangle];
 	pair.wake = INFINITY;
 
@@ -388,7 +387,7 @@ bool SelfCollision::touch(Lattice &lattice, Pair &pair, float radius, float fric
 	const float give = node_m + w.x * w.x * a_m + w.y * w.y * b_m + w.z * w.z * c_m;
 
 	Vec3 after = relative;
-	contact(after, normal, depth, friction, SELF_PUSH_SPEED);
+	contact(after, normal, depth, Grip{}.scaled(lattice.grip[pair.node]), SELF_PUSH_SPEED);
 
 	const Vec3 impulse = (after - relative) * (1.0f / give);
 

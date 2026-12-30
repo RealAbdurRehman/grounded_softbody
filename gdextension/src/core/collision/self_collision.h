@@ -7,7 +7,7 @@
 
 // Stops nodes crossing the body's triangles
 struct SelfCollision {
-	void resolve(Lattice &lattice, float radius, float friction);
+	void resolve(Lattice &lattice, float radius);
 
   private:
 	// One node near one triangle
@@ -58,6 +58,6 @@ struct SelfCollision {
 	float measure(const Lattice &lattice); // Furthest any node moved
 
 	bool rebuild(const Lattice &lattice, float radius); // Finds nodes near each triangle
-	bool touch(Lattice &lattice, Pair &pair, float radius, float friction,
+	bool touch(Lattice &lattice, Pair &pair, float radius,
 	           float moving) const; // Pushes node and triangle apart
 };

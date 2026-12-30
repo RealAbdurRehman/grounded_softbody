@@ -38,7 +38,8 @@ func _add_colliders(sim: SoftBodySim) -> void:
 
 	for node: Node in get_tree().root.find_children("*", "CollisionShape3D", true, false):
 		var collision: CollisionShape3D = node
-		var body: Node = collision.get_parent()
+		var body: Node = collision.get_parent() as StaticBody3D
 
-		if body is StaticBody3D and body is not AnimatableBody3D and not collision.disabled:
-			sim.add_collider(collision.shape, collision.global_transform)
+		if (body and body is not AnimatableBody3D and not collision.disabled):
+			var grip := GroundType.values(body.physics_material_override)
+			sim.add_collider(collision.shape, collision.global_transform, grip)

@@ -11,7 +11,7 @@
 struct Skin {
 	void gather(const Lattice &lattice, const Colliders &colliders, Bodies &bodies,
 	            float seconds); // Finds triangles near each shape
-	void push(Lattice &lattice, float friction);
+	void push(Lattice &lattice);
 
   private:
 	struct Side {
@@ -49,10 +49,10 @@ struct Skin {
 
 	void touch_corner(Lattice &lattice, const Near &other, const Axes &turn, Vec3 centre,
 	                  const Corner &corner,
-	                  float friction) const; // A shape's corner against a triangle
+	                  const Grip &grip) const; // A shape's corner against a triangle
 	void touch_side(Lattice &lattice, const Near &other, const Axes &turn, Vec3 centre,
-	                const Side &side, float friction) const; // A shape's edge against a beam
+	                const Side &side, const Grip &grip) const; // A shape's edge against a beam
 
 	void press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, float depth,
-	           float friction) const; // Shares push between nodes and object
+	           const Grip &grip) const; // Shares push between nodes and object
 };
