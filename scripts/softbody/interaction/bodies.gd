@@ -3,13 +3,14 @@ extends RefCounted
 
 const MARGIN: float = 0.5
 
-const MAX_HITS: int = 64
+const MAX_HITS: int = 4096
 const MAX_CONTACTS: int = 16
 
 var _area := BoxShape3D.new()
 var _query := PhysicsShapeQueryParameters3D.new()
 
 var _near: Array[PhysicsBody3D] = []
+var _fixed: Array[RID] = []
 
 
 func _init() -> void:
@@ -25,9 +26,14 @@ func gather(sim: SoftBodySim, space: PhysicsDirectSpaceState3D, delta: float) ->
 	_near.clear()
 	for hit: Dictionary in space.intersect_shape(_query, MAX_HITS):
 		var body := hit.collider as PhysicsBody3D
+		if body is StaticBody3D and body is not AnimatableBody3D:
+			_fixed.append(hit.rid)
+
 		if (body is RigidBody3D or body is AnimatableBody3D) and body not in _near:
 			_near.append(body)
 			_send(sim, body)
+
+	_query.exclude = _fixed
 
 
 func push(sim: SoftBodySim) -> void:
