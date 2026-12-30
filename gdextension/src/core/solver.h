@@ -4,6 +4,7 @@
 #include "core/collision/colliders.h"
 #include "core/collision/floor.h"
 #include "core/collision/self_collision.h"
+#include "core/collision/skin.h"
 
 #include "core/interaction/grab.h"
 
@@ -15,6 +16,7 @@ struct Solver {
 	Colliders colliders;
 	Bodies bodies;
 	SelfCollision self_collision;
+	Skin skin;
 
 	Grab grab;
 

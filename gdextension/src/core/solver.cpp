@@ -24,6 +24,7 @@ int Solver::advance(Lattice &lattice, double delta) {
 	steps = std::min(steps, MAX_STEPS);
 	colliders.gather(lattice, floor, steps * DT);
 	bodies.begin(lattice, steps * DT);
+	skin.gather(lattice, colliders, bodies, steps * DT);
 
 	for (int i = 0; i < steps; i++)
 		step(lattice);
@@ -42,6 +43,7 @@ void Solver::step(Lattice &lattice) {
 	bodies.accelerate();
 
 	self_collision.resolve(lattice, colliders.radius, floor.friction);
+	skin.push(lattice, floor.friction);
 	integrate(lattice, floor, colliders, bodies);
 	bodies.move();
 }

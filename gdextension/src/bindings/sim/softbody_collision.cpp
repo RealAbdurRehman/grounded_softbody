@@ -49,6 +49,7 @@ bool make_shape(const Ref<Shape3D> &p_shape, Transform3D p_transform, Shape &sha
 		ERR_FAIL_V_MSG(false, "Can't collide with " + p_shape->get_class() + ".");
 
 	set_reach(shape);
+	set_features(shape);
 
 	return true;
 }

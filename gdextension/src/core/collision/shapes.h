@@ -15,6 +15,14 @@ struct Face {
 struct Edge {
 	Vec3 from;
 	Vec3 to;
+
+	Vec3 left;
+	Vec3 right;
+};
+
+struct Corner {
+	Vec3 at;
+	Vec3 inner;
 };
 
 struct Shape {
@@ -30,9 +38,13 @@ struct Shape {
 
 	std::vector<Face> faces;
 	std::vector<Edge> edges;
+	std::vector<Corner> corners;
+
+	float round = 0.0f;
 };
 
 void set_hull(Shape &shape, const std::vector<Vec3> &points);
 void set_reach(Shape &shape);
+void set_features(Shape &shape); // Lists a shape's corners and edges
 
 float surface_distance(const Shape &shape, Vec3 offset, float limit, Vec3 &normal);

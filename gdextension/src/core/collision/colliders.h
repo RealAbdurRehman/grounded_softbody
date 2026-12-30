@@ -17,11 +17,15 @@ struct Colliders {
 		return !near.empty();
 	}
 
-  private:
 	struct Near {
 		const Shape *shape;
 		Vec3 centre;
 	};
 
+	const std::vector<Near> &nearby() const {
+		return near;
+	}
+
+  private:
 	std::vector<Near> near;
 };

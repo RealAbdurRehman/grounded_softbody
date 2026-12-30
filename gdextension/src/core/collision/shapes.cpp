@@ -5,6 +5,9 @@
 
 namespace {
 constexpr float FLAT = 0.0001f;
+constexpr float DEEP = 0.25f;
+
+constexpr int ROUND_SIDES = 16;
 
 float box_distance(Vec3 p, Vec3 half, Vec3 &normal) {
 	const Vec3 q = {std::fabs(p.x) - half.x, std::fabs(p.y) - half.y, std::fabs(p.z) - half.z};
@@ -116,7 +119,143 @@ float hull_distance(const Shape &shape, Vec3 p, float limit, Vec3 &normal) {
 
 	return distance;
 }
+
+void box_features(Shape &shape) {
+	const Vec3 axis[3] = {shape.axis_x, shape.axis_y, shape.axis_z};
+	const float half[3] = {shape.half.x, shape.half.y, shape.half.z};
+
+	for (int bits = 0; bits < 8; bits++) {
+		Corner corner;
+		Vec3 inward;
+
+		for (int k = 0; k < 3; k++) {
+			const float side = bits & (1 << k) ? 1.0f : -1.0f;
+			corner.at = corner.at + axis[k] * (side * half[k]);
+			inward = inward - axis[k] * (side * std::min(half[k], DEEP));
+		}
+
+		corner.inner = corner.at + inward;
+		shape.corners.push_back(corner);
+	}
+
+	for (int k = 0; k < 3; k++) {
+		const int u = (k + 1) % 3;
+		const int v = (k + 2) % 3;
+
+		for (int bits = 0; bits < 8; bits++) {
+			if (bits & (1 << k))
+				continue;
+
+			shape.edges.push_back({shape.corners[bits].at, shape.corners[bits | (1 << k)].at,
+			                       axis[u] * (bits & (1 << u) ? 1.0f : -1.0f),
+			                       axis[v] * (bits & (1 << v) ? 1.0f : -1.0f)});
+		}
+	}
+}
+
+void cylinder_features(Shape &shape) {
+	const float radius = shape.half.x;
+	const float half = shape.half.y;
+
+	const auto outward = [&](float turns) {
+		const float angle = TAU * turns / ROUND_SIDES;
+
+		return shape.axis_x * std::cos(angle) + shape.axis_z * std::sin(angle);
+	};
+
+	for (int i = 0; i < ROUND_SIDES; i++) {
+		for (const float end : {-1.0f, 1.0f}) {
+			const Vec3 at = outward(i) * radius + shape.axis_y * (end * half);
+			const Vec3 inward =
+			    outward(i) * -std::min(radius, DEEP) - shape.axis_y * (end * std::min(half, DEEP));
+
+			shape.corners.push_back({at, at + inward});
+		}
+	}
+
+	for (int i = 0; i < ROUND_SIDES; i++) {
+		const int next = (i + 1) % ROUND_SIDES;
+		const Vec3 facet = outward(i + 0.5f);
+
+		for (int end = 0; end < 2; end++)
+			shape.edges.push_back({shape.corners[i * 2 + end].at, shape.corners[next * 2 + end].at,
+			                       shape.axis_y * (end ? 1.0f : -1.0f), facet});
+
+		shape.edges.push_back(
+		    {shape.corners[i * 2].at, shape.corners[i * 2 + 1].at, outward(i - 0.5f), facet});
+	}
+}
+
+void hull_features(Shape &shape) {
+	for (Edge &edge : shape.edges) {
+		int found = 0;
+
+		for (const Face &face : shape.faces) {
+			if (std::fabs(height_over(face, edge.from)) >= FLAT * 10.0f ||
+			    std::fabs(height_over(face, edge.to)) >= FLAT * 10.0f)
+				continue;
+
+			(found++ ? edge.right : edge.left) = face.normal;
+			if (found == 2)
+				break;
+		}
+
+		for (const Vec3 point : {edge.from, edge.to}) {
+			const bool known =
+			    std::any_of(shape.corners.begin(), shape.corners.end(), [&](const Corner &other) {
+				    return length(other.at - point) < MIN_LENGTH;
+			    });
+
+			if (!known)
+				shape.corners.push_back({point, point});
+		}
+	}
+
+	for (Corner &corner : shape.corners) {
+		Vec3 inward;
+
+		for (const Face &face : shape.faces)
+			if (std::fabs(height_over(face, corner.at)) < FLAT * 10.0f)
+				inward = inward - face.normal;
+
+		if (length(inward) < MIN_LENGTH)
+			continue;
+
+		inward = inward * (1.0f / length(inward));
+
+		float room = DEEP * 2.0f;
+		for (const Face &face : shape.faces) {
+			const float rise = dot(face.normal, inward);
+
+			if (rise > FLAT)
+				room = std::min(room, -height_over(face, corner.at) / rise);
+		}
+
+		corner.inner = corner.at + inward * (room * 0.5f);
+	}
+}
 } // namespace
+
+void set_features(Shape &shape) {
+	if (shape.type == SHAPE_HULL) {
+		shape.corners.clear();
+		hull_features(shape);
+
+		return;
+	}
+
+	shape.corners.clear();
+	shape.edges.clear();
+
+	if (shape.type == SHAPE_BOX)
+		box_features(shape);
+	else if (shape.type == SHAPE_CYLINDER)
+		cylinder_features(shape);
+	else {
+		shape.corners.push_back({});
+		shape.round = shape.half.x;
+	}
+}
 
 void set_hull(Shape &shape, const std::vector<Vec3> &points) {
 	shape.type = SHAPE_HULL;
