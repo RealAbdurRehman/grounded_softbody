@@ -13,7 +13,7 @@ void accelerate(Lattice &lattice) {
 	}
 }
 
-void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders) {
+void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders, Bodies &bodies) {
 	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
 	const float loss = floor.rolling * lattice.floor_push;
 
@@ -23,6 +23,8 @@ void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders)
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
 		Vec3 v = lattice.velocity[i];
+		bodies.push(v, lattice.position[i], lattice.inv_mass[i], colliders.radius, floor.friction);
+
 		const float falling = v.y;
 
 		bool held = false;

@@ -33,6 +33,16 @@ class SoftBodySim : public RefCounted {
 	void set_node_radius(float p_radius);
 	void add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform);
 
+	bool set_body(int64_t p_id, Transform3D p_transform, Vector3 p_centre, float p_inv_mass,
+	              Basis p_inertia, Vector3 p_velocity, Vector3 p_spin, Vector3 p_gravity,
+	              float p_friction);
+	void add_body_shape(int64_t p_id, const Ref<Shape3D> &p_shape, Transform3D p_transform);
+	void add_body_support(int64_t p_id, Vector3 p_point, Vector3 p_normal, Vector3 p_velocity);
+
+	Vector3 get_body_impulse(int64_t p_id);
+	Vector3 get_body_twist(int64_t p_id);
+	AABB get_bounds(double p_ahead) const;
+
 	int advance(double p_delta);
 
 	Vector3 get_node_position(int p_node) const;

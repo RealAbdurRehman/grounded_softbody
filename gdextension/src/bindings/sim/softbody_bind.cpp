@@ -22,6 +22,18 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform"),
 	                     &SoftBodySim::add_collider);
 
+	ClassDB::bind_method(D_METHOD("set_body", "id", "transform", "centre", "inv_mass", "inertia",
+	                              "velocity", "spin", "gravity", "friction"),
+	                     &SoftBodySim::set_body);
+	ClassDB::bind_method(D_METHOD("add_body_shape", "id", "shape", "transform"),
+	                     &SoftBodySim::add_body_shape);
+	ClassDB::bind_method(D_METHOD("add_body_support", "id", "point", "normal", "velocity"),
+	                     &SoftBodySim::add_body_support);
+
+	ClassDB::bind_method(D_METHOD("get_body_impulse", "id"), &SoftBodySim::get_body_impulse);
+	ClassDB::bind_method(D_METHOD("get_body_twist", "id"), &SoftBodySim::get_body_twist);
+	ClassDB::bind_method(D_METHOD("get_bounds", "ahead"), &SoftBodySim::get_bounds);
+
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &SoftBodySim::advance);
 
 	ClassDB::bind_method(D_METHOD("get_node_position", "node"), &SoftBodySim::get_node_position);

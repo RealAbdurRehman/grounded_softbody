@@ -13,13 +13,13 @@ void SoftBodySim::set_node_radius(float p_radius) {
 	solver.colliders.radius = p_radius;
 }
 
-void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform) {
-	ERR_FAIL_COND_MSG(p_shape.is_null(), "No shape to collide with.");
+namespace {
+bool make_shape(const Ref<Shape3D> &p_shape, Transform3D p_transform, Shape &shape) {
+	ERR_FAIL_COND_V_MSG(p_shape.is_null(), false, "No shape to collide with.");
 
 	const Basis basis = p_transform.basis;
 	const Vector3 scale = basis.get_scale().abs();
 
-	Shape shape;
 	shape.centre[0] = p_transform.origin.x;
 	shape.centre[1] = p_transform.origin.y;
 	shape.centre[2] = p_transform.origin.z;
@@ -46,8 +46,94 @@ void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transf
 
 		set_hull(shape, points);
 	} else
-		ERR_FAIL_MSG("Can't collide with " + p_shape->get_class() + ".");
+		ERR_FAIL_V_MSG(false, "Can't collide with " + p_shape->get_class() + ".");
 
 	set_reach(shape);
-	solver.colliders.shapes.push_back(shape);
+
+	return true;
+}
+} // namespace
+
+void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform) {
+	Shape shape;
+	if (make_shape(p_shape, p_transform, shape))
+		solver.colliders.shapes.push_back(shape);
+}
+
+bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_centre,
+                           float p_inv_mass, Basis p_inertia, Vector3 p_velocity, Vector3 p_spin,
+                           Vector3 p_gravity, float p_friction) {
+	Body *body = solver.bodies.find(p_id);
+	const bool added = body == nullptr;
+
+	if (added) {
+		solver.bodies.list.push_back({});
+
+		body = &solver.bodies.list.back();
+		body->key = p_id;
+	}
+
+	const Vector3 centre = p_transform.origin + p_centre;
+	body->centre[0] = centre.x;
+	body->centre[1] = centre.y;
+	body->centre[2] = centre.z;
+
+	body->axes = {to_vec3(p_transform.basis.get_column(0)),
+	              to_vec3(p_transform.basis.get_column(1)),
+	              to_vec3(p_transform.basis.get_column(2))};
+
+	const auto own = [&](int column) {
+		return body->axes.in(to_vec3(p_inertia.xform(p_transform.basis.get_column(column))));
+	};
+
+	body->inertia = {own(0), own(1), own(2)};
+
+	body->velocity = to_vec3(p_velocity);
+	body->spin = to_vec3(p_spin);
+	body->gravity = to_vec3(p_gravity);
+
+	body->inv_mass = p_inv_mass;
+	body->friction = p_friction;
+
+	body->impulse = {};
+	body->twist = {};
+
+	body->supports.clear();
+	body->fresh = true;
+
+	return added;
+}
+
+void SoftBodySim::add_body_shape(int64_t p_id, const Ref<Shape3D> &p_shape,
+                                 Transform3D p_transform) {
+	Body *body = solver.bodies.find(p_id);
+	ERR_FAIL_NULL_MSG(body, "No body with that id.");
+
+	Shape shape;
+	if (make_shape(p_shape, p_transform, shape))
+		solver.bodies.add_shape(*body, shape);
+}
+
+void SoftBodySim::add_body_support(int64_t p_id, Vector3 p_point, Vector3 p_normal,
+                                   Vector3 p_velocity) {
+	Body *body = solver.bodies.find(p_id);
+	ERR_FAIL_NULL_MSG(body, "No body with that id.");
+
+	const Vec3 arm = {static_cast<float>(p_point.x - body->centre[0]),
+	                  static_cast<float>(p_point.y - body->centre[1]),
+	                  static_cast<float>(p_point.z - body->centre[2])};
+
+	body->supports.push_back({arm, to_vec3(p_normal), to_vec3(p_velocity)});
+}
+
+Vector3 SoftBodySim::get_body_impulse(int64_t p_id) {
+	const Body *body = solver.bodies.find(p_id);
+
+	return body ? to_vector3(body->impulse) : Vector3();
+}
+
+Vector3 SoftBodySim::get_body_twist(int64_t p_id) {
+	const Body *body = solver.bodies.find(p_id);
+
+	return body ? to_vector3(body->twist) : Vector3();
 }

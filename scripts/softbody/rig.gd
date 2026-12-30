@@ -7,6 +7,7 @@ var _sim: SoftBodySim
 
 var _view := SoftBodyView.new()
 var _grab := SoftBodyGrab.new()
+var _bodies := SoftBodyBodies.new()
 
 
 func _ready() -> void:
@@ -18,7 +19,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _sim:
+		_bodies.gather(_sim, get_world_3d().direct_space_state, delta)
 		_sim.advance(delta)
+		_bodies.push(_sim)
 
 
 func simulate(sim: SoftBodySim) -> void:
@@ -35,5 +38,7 @@ func _add_colliders(sim: SoftBodySim) -> void:
 
 	for node: Node in get_tree().root.find_children("*", "CollisionShape3D", true, false):
 		var collision: CollisionShape3D = node
-		if collision.get_parent() is StaticBody3D and not collision.disabled:
+		var body: Node = collision.get_parent()
+
+		if body is StaticBody3D and body is not AnimatableBody3D and not collision.disabled:
 			sim.add_collider(collision.shape, collision.global_transform)

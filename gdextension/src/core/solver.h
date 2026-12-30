@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/collision/bodies.h"
 #include "core/collision/colliders.h"
 #include "core/collision/floor.h"
 #include "core/collision/self_collision.h"
@@ -12,6 +13,7 @@
 struct Solver {
 	Floor floor;
 	Colliders colliders;
+	Bodies bodies;
 	SelfCollision self_collision;
 
 	Grab grab;
