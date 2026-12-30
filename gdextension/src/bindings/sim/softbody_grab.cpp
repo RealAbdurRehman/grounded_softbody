@@ -9,10 +9,10 @@ int SoftBodySim::pick_node(Vector3 p_from, Vector3 p_direction, float p_radius) 
 	return pick(lattice, from, to_vec3(p_direction.normalized()), p_radius);
 }
 
-void SoftBodySim::grab_node(int p_node, Vector3 p_target) {
+void SoftBodySim::grab_node(int p_node, Vector3 p_target, bool p_rip) {
 	ERR_FAIL_INDEX(p_node, lattice.position.size());
 
-	solver.grab.hold(lattice, p_node, p_target.x, p_target.y, p_target.z);
+	solver.grab.hold(lattice, p_node, p_target.x, p_target.y, p_target.z, p_rip);
 }
 
 void SoftBodySim::release_node() {

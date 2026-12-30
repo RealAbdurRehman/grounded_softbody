@@ -48,7 +48,7 @@ void SoftBodySim::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("pick_node", "from", "direction", "radius"),
 	                     &SoftBodySim::pick_node);
-	ClassDB::bind_method(D_METHOD("grab_node", "node", "target"), &SoftBodySim::grab_node);
+	ClassDB::bind_method(D_METHOD("grab_node", "node", "target", "rip"), &SoftBodySim::grab_node);
 	ClassDB::bind_method(D_METHOD("release_node"), &SoftBodySim::release_node);
 
 	ClassDB::bind_method(D_METHOD("get_node_buffer", "radius", "color", "grabbed"),

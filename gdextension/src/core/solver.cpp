@@ -36,7 +36,7 @@ int Solver::advance(Lattice &lattice, double delta) {
 }
 
 void Solver::step(Lattice &lattice) {
-	apply_beam_forces(lattice);
+	apply_beam_forces(lattice, grab.piece.empty());
 
 	grab.apply(lattice, floor);
 	accelerate(lattice);

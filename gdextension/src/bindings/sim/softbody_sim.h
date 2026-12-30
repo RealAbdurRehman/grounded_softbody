@@ -55,7 +55,7 @@ class SoftBodySim : public RefCounted {
 	bool has_exploded() const;
 
 	int pick_node(Vector3 p_from, Vector3 p_direction, float p_radius) const;
-	void grab_node(int p_node, Vector3 p_target);
+	void grab_node(int p_node, Vector3 p_target, bool p_rip);
 	void release_node();
 
 	PackedFloat32Array get_node_buffer(float p_radius, Color p_color, Color p_grabbed) const;

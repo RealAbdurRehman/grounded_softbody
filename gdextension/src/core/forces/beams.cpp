@@ -3,7 +3,7 @@
 #include "core/common/constants.h"
 #include "core/damage/plasticity.h"
 
-void apply_beam_forces(Lattice &lattice) {
+void apply_beam_forces(Lattice &lattice, bool can_snap) {
 	for (Beam &beam : lattice.beams) {
 		if (beam.broken)
 			continue;
@@ -16,7 +16,8 @@ void apply_beam_forces(Lattice &lattice) {
 
 		const bool one_sided = beam.type != BEAM_NORMAL;
 		if (one_sided && is_slack(beam, current)) {
-			if (beam.type == BEAM_SUPPORT && current > beam.original * (1.0f + beam.reach))
+			if (can_snap && beam.type == BEAM_SUPPORT &&
+			    current > beam.original * (1.0f + beam.reach))
 				beam.broken = true;
 
 			beam.damp_speed = 0.0f;
@@ -36,7 +37,7 @@ void apply_beam_forces(Lattice &lattice) {
 		const bool snaps = squashed
 		                       ? beam.rest < beam.original * SQUASH_SNAP_SHARE
 		                       : std::fabs(beam.spring * (current - beam.rest)) > beam.strength;
-		if (snaps) {
+		if (snaps && can_snap) {
 			beam.broken = true;
 			continue;
 		}

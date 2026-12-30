@@ -24,6 +24,8 @@ var _offset := Vector3.ZERO
 var _cursor := Vector2.ZERO
 var _line := SoftBodyGrabLine.new()
 
+var _rip: bool = false
+
 
 func _ready() -> void:
 	process_physics_priority = -1
@@ -39,7 +41,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_start(event.position)
+			_start(event.position, event.alt_pressed)
 		else:
 			_stop()
 
@@ -70,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 		_stop()
 		return
 
-	sim.grab_node(_node, _target())
+	sim.grab_node(_node, _target(), _rip)
 
 
 func _process(_delta: float) -> void:
@@ -81,7 +83,7 @@ func _process(_delta: float) -> void:
 	_line.span(sim.get_node_position(_node), _target())
 
 
-func _start(at: Vector2) -> void:
+func _start(at: Vector2, rip: bool) -> void:
 	if sim == null:
 		return
 
@@ -94,12 +96,14 @@ func _start(at: Vector2) -> void:
 	if _node < 0:
 		return
 
+	_rip = rip
 	_cursor = at
+
 	var node: Vector3 = sim.get_node_position(_node)
 	_distance = (node - from).dot(direction)
 	_offset = node - (from + direction * _distance)
 
-	sim.grab_node(_node, _target())
+	sim.grab_node(_node, _target(), _rip)
 
 
 func _stop() -> void:
