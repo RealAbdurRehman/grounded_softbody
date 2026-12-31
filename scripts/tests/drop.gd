@@ -12,11 +12,9 @@ extends SoftBodyRig
 @export var strength: float = 2500.0
 @export var plastic: float = 0.98
 
-@export var ground: GroundType = preload("res://assets/grounds/concrete.tres")
 @export var node_grip: float = 0.5
 
 @export var length_m: float = 1.0
-@export var height_m: float = 3.0
 
 @export var tilt_deg: float = 20.0
 @export var speed := Vector3.ZERO
@@ -36,7 +34,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _drop() -> void:
 	var spacing: float = length_m / maxi(nodes[nodes.max_axis_index()] - 1, 1)
-	var centre: Vector3 = global_position + Vector3.UP * height_m
+	var centre: Vector3 = global_position
 
 	var sim := SoftBodySim.new()
 	var cells: Array[Vector3i] = []
@@ -63,8 +61,6 @@ func _drop() -> void:
 
 	if self_collision:
 		_add_skin(sim)
-
-	sim.set_floor(global_position.y + SoftBodyView.NODE_RADIUS, GroundType.values(ground))
 
 	simulate(sim)
 

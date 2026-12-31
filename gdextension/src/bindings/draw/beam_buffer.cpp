@@ -34,7 +34,7 @@ void write_segment(float *r_out, Vector3 a, Vector3 b, float thickness, Color co
 
 PackedFloat32Array beam_buffer(const Lattice &lattice, float radius, float full_force, Color rest,
                                Color squashed, Color stretched, Color bent, Color broken,
-                               float broken_radius, Color support, Color rope, float floor_height) {
+                               float broken_radius, Color support, Color rope) {
 	int count = lattice.beams.size();
 	for (const Beam &beam : lattice.beams)
 		if (beam.type == BEAM_ROPE)
@@ -80,8 +80,7 @@ PackedFloat32Array beam_buffer(const Lattice &lattice, float radius, float full_
 			const float t = static_cast<float>(k) / parts;
 
 			Vector3 to = a.lerp(b, t);
-			const float lowest = std::min(float(to.y), floor_height - radius);
-			to.y = std::max(float(to.y) - 4.0f * sag * t * (1.0f - t), lowest);
+			to.y -= 4.0f * sag * t * (1.0f - t);
 
 			if (beam.broken && broken_radius <= 0.0f)
 				write_instance(out, Vector3(), Vector3(), Vector3(), from, color);

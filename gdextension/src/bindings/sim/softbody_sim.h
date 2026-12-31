@@ -30,7 +30,6 @@ class SoftBodySim : public RefCounted {
 	void set_beam_length(int p_beam, float p_length);
 	void set_beam_damp_cutoff(int p_beam, float p_hz);
 
-	void set_floor(float p_height, Vector4 p_grip);
 	void set_node_grip(int p_node, float p_grip);
 	void set_node_coefs(int p_node, float p_surface, float p_volume);
 	void set_node_radius(float p_radius);

@@ -9,4 +9,4 @@ godot::PackedFloat32Array beam_buffer(const Lattice &lattice, float radius, floa
                                       godot::Color rest, godot::Color squashed,
                                       godot::Color stretched, godot::Color bent,
                                       godot::Color broken, float broken_radius,
-                                      godot::Color support, godot::Color rope, float floor_height);
+                                      godot::Color support, godot::Color rope);

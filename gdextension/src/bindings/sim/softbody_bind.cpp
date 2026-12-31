@@ -17,7 +17,6 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_beam_damp_cutoff", "beam", "hz"),
 	                     &SoftBodySim::set_beam_damp_cutoff);
 
-	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
 	ClassDB::bind_method(D_METHOD("set_node_grip", "node", "grip"), &SoftBodySim::set_node_grip);
 	ClassDB::bind_method(D_METHOD("set_node_radius", "radius"), &SoftBodySim::set_node_radius);
 	ClassDB::bind_method(D_METHOD("set_node_coefs", "node", "surface", "volume"),

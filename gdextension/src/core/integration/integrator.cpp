@@ -2,6 +2,22 @@
 
 #include "core/common/constants.h"
 
+#include <algorithm>
+
+namespace {
+Vec3 rolling_resistance(Vec3 v, float loss) {
+	const float speed = std::sqrt(v.x * v.x + v.z * v.z);
+	if (speed > ROLL_SPEED)
+		return v;
+
+	const float keep = std::max(0.0f, 1.0f - loss / std::max(speed, FADE_SPEED));
+	v.x *= keep;
+	v.z *= keep;
+
+	return v;
+}
+} // namespace
+
 void accelerate(Lattice &lattice) {
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
@@ -13,9 +29,8 @@ void accelerate(Lattice &lattice) {
 	}
 }
 
-void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders, Bodies &bodies) {
-	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
-	const float loss = floor.rolling * lattice.floor_push;
+void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
+	const float loss = ROLLING * lattice.floor_push;
 
 	float pushed = 0.0f;
 	float mass = 0.0f;
@@ -35,12 +50,6 @@ void integrate(Lattice &lattice, const Floor &floor, const Colliders &colliders,
 			held = colliders.collide(hit, lattice.position[i], own);
 
 			v = hit;
-		}
-
-		const float depth = floor_y - lattice.position[i].y;
-		if (v.y < depth / DT) {
-			const Grip &ground = colliders.ground_under(lattice.position[i], floor.grip);
-			v = floor_contact(v, depth, ground.scaled(own));
 		}
 
 		if (held || (v.x == 0.0f && v.z == 0.0f))

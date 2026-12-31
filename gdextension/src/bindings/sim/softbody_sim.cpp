@@ -69,10 +69,6 @@ void SoftBodySim::set_beam_damp_cutoff(int p_beam, float p_hz) {
 	beam.damp_speed = 0.0f;
 }
 
-void SoftBodySim::set_floor(float p_height, Vector4 p_grip) {
-	solver.floor = {p_height, to_grip(p_grip)};
-}
-
 void SoftBodySim::set_node_grip(int p_node, float p_grip) {
 	ERR_FAIL_INDEX(p_node, lattice.position.size());
 	ERR_FAIL_COND_MSG(p_grip < 0.0f, "Node grip can't be below zero.");

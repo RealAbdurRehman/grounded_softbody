@@ -20,7 +20,7 @@ int Solver::advance(Lattice &lattice, double delta) {
 }
 
 void Solver::start(Lattice &lattice, float seconds) {
-	colliders.gather(lattice, floor, seconds);
+	colliders.gather(lattice, seconds);
 	bodies.begin(lattice, seconds);
 	skin.gather(lattice, colliders, bodies, seconds);
 }
@@ -28,7 +28,7 @@ void Solver::start(Lattice &lattice, float seconds) {
 void Solver::press(Lattice &lattice) {
 	apply_beam_forces(lattice, grab.piece.empty());
 
-	grab.apply(lattice, floor);
+	grab.apply(lattice, colliders);
 	soft_ground.push(lattice, colliders);
 	accelerate(lattice);
 	soft_ground.slow(lattice);
@@ -39,7 +39,7 @@ void Solver::press(Lattice &lattice) {
 }
 
 void Solver::move(Lattice &lattice) {
-	integrate(lattice, floor, colliders, bodies);
+	integrate(lattice, colliders, bodies);
 	bodies.move();
 }
 

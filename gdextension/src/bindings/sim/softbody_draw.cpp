@@ -14,7 +14,7 @@ PackedFloat32Array SoftBodySim::get_beam_buffer(float p_radius, float p_full_for
                                                 Color p_broken, float p_broken_radius,
                                                 Color p_support, Color p_rope) const {
 	return beam_buffer(lattice, p_radius, p_full_force, p_rest, p_squashed, p_stretched, p_bent,
-	                   p_broken, p_broken_radius, p_support, p_rope, solver.floor.height);
+	                   p_broken, p_broken_radius, p_support, p_rope);
 }
 
 void SoftBodySim::fade_beam_peaks(float p_keep) {

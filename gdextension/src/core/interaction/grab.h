@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/collision/floor.h"
+#include "core/collision/colliders.h"
 #include "core/lattice.h"
 
 #include <stdint.h>
@@ -21,7 +21,7 @@ struct Grab {
 	void hold(const Lattice &lattice, int index, double x, double y, double z, bool rip);
 	void release();
 
-	void apply(Lattice &lattice, const Floor &floor);
+	void apply(Lattice &lattice, const Colliders &colliders);
 
   private:
 	void carry(Lattice &lattice, Vec3 goal);

@@ -11,13 +11,33 @@ constexpr float GATHER_SLACK = 0.5f;
 constexpr float FLUSH = 0.02f;
 constexpr float LEVEL = 0.999f;
 
-bool paints_floor(const Shape &shape, float above) {
-	return shape.own_grip && shape.type == SHAPE_BOX && shape.axis_y.y > LEVEL &&
-	       std::fabs(above + shape.half.y) <= FLUSH;
+bool level_box(const Shape &shape) {
+	return shape.type == SHAPE_BOX && shape.axis_y.y > LEVEL;
+}
+
+bool lies_on(const Shape &patch, const Shape &base) {
+	if (!level_box(base) || base.half.y <= patch.half.y)
+		return false;
+
+	const Vec3 out = {static_cast<float>(patch.centre[0] - base.centre[0]),
+	                  static_cast<float>(patch.centre[1] - base.centre[1]),
+	                  static_cast<float>(patch.centre[2] - base.centre[2])};
+
+	return std::fabs(out.y + patch.half.y - base.half.y) <= FLUSH &&
+	       std::fabs(dot(out, base.axis_x)) <= base.half.x &&
+	       std::fabs(dot(out, base.axis_z)) <= base.half.z;
+}
+
+bool only_paints(const Shape &shape, const std::vector<Shape> &shapes) {
+	if (!shape.own_grip || !level_box(shape))
+		return false;
+
+	return std::any_of(shapes.begin(), shapes.end(),
+	                   [&](const Shape &base) { return lies_on(shape, base); });
 }
 } // namespace
 
-void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds) {
+void Colliders::gather(const Lattice &lattice, float seconds) {
 	near.clear();
 	soft_near.clear();
 	painted.clear();
@@ -37,7 +57,6 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 	}
 
 	const float slack = radius + std::sqrt(fastest) * seconds + GATHER_SLACK;
-	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
 
 	for (const Shape &shape : shapes) {
 		const Vec3 centre = lattice.to_local(shape.centre[0], shape.centre[1], shape.centre[2]);
@@ -47,7 +66,7 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 		    centre.z - reach.z > high.z || centre.z + reach.z < low.z)
 			continue;
 
-		if (paints_floor(shape, centre.y + radius - floor_y)) {
+		if (only_paints(shape, shapes)) {
 			painted.push_back({&shape, centre});
 
 			continue;
@@ -60,8 +79,7 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 			continue;
 		}
 
-		if (centre.y + shape.reach.y + radius <= floor_y + MIN_LENGTH ||
-		    centre.y - reach.y > high.y || centre.y + reach.y < low.y)
+		if (centre.y - reach.y > high.y || centre.y + reach.y < low.y)
 			continue;
 
 		near.push_back({&shape, centre});
@@ -72,13 +90,30 @@ const Grip &Colliders::ground_under(Vec3 position, const Grip &otherwise) const 
 	for (const std::vector<Near> *patches : {&soft_near, &painted})
 		for (const Near &patch : *patches) {
 			const Vec3 out = position - patch.centre;
+			const Shape &shape = *patch.shape;
 
-			if (std::fabs(dot(out, patch.shape->axis_x)) <= patch.shape->half.x &&
-			    std::fabs(dot(out, patch.shape->axis_z)) <= patch.shape->half.z)
-				return patch.shape->grip;
+			if (std::fabs(dot(out, shape.axis_x)) <= shape.half.x &&
+			    std::fabs(dot(out, shape.axis_y)) <= shape.half.y + radius + FLUSH &&
+			    std::fabs(dot(out, shape.axis_z)) <= shape.half.z)
+				return shape.grip;
 		}
 
 	return otherwise;
+}
+
+float Colliders::top_under(Vec3 position) const {
+	float top = -INFINITY;
+
+	for (const Near &other : near) {
+		const Shape &shape = *other.shape;
+		const Vec3 out = position - other.centre;
+
+		if (level_box(shape) && out.y > 0.0f && std::fabs(dot(out, shape.axis_x)) <= shape.half.x &&
+		    std::fabs(dot(out, shape.axis_z)) <= shape.half.z)
+			top = std::max(top, other.centre.y + shape.half.y);
+	}
+
+	return top;
 }
 
 bool Colliders::collide(Vec3 &v, Vec3 position, float scale) const {
@@ -99,7 +134,9 @@ bool Colliders::collide(Vec3 &v, Vec3 position, float scale) const {
 			continue;
 
 		const float depth = radius - distance + dot(v, normal) * DT;
-		held |= contact(v, normal, depth, other.shape->grip.scaled(scale));
+		const Grip &grip =
+		    normal.y > LEVEL ? ground_under(position, other.shape->grip) : other.shape->grip;
+		held |= contact(v, normal, depth, grip.scaled(scale));
 	}
 
 	return held;

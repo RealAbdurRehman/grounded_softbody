@@ -97,14 +97,12 @@ void Grab::release() {
 	piece.clear();
 }
 
-void Grab::apply(Lattice &lattice, const Floor &floor) {
+void Grab::apply(Lattice &lattice, const Colliders &colliders) {
 	if (node < 0)
 		return;
 
-	const float floor_y = static_cast<float>(floor.height - lattice.origin[1]);
-
 	Vec3 goal = lattice.to_local(target[0], target[1], target[2]);
-	goal.y = std::max(goal.y, floor_y);
+	goal.y = std::max(goal.y, colliders.top_under(lattice.position[node]) + colliders.radius);
 
 	if (!piece.empty()) {
 		carry(lattice, goal);

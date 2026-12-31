@@ -3,7 +3,6 @@
 #include "core/collision/bodies.h"
 #include "core/collision/body_contact.h"
 #include "core/collision/colliders.h"
-#include "core/collision/floor.h"
 #include "core/collision/node_contact.h"
 #include "core/collision/skin.h"
 
@@ -17,7 +16,6 @@
 
 // Runs the simulation
 struct Solver {
-	Floor floor;
 	Colliders colliders;
 	Bodies bodies;
 	NodeContact self_contact;

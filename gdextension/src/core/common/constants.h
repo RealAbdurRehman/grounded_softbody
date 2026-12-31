@@ -13,5 +13,6 @@ constexpr float PUSH_OUT_SHARE = 0.2f; // How much overlap is fixed each tick
 constexpr float BODY_PUSH_SPEED = 3.0f; // Fastest push apart
 constexpr float BODY_RECOVER = 0.1f;    // Fix 10% of overlap per step
 
+constexpr float ROLLING = 0.05f;   // Rolling resistance
 constexpr float ROLL_SPEED = 1.0f; // Faster nodes are sliding
 constexpr float FADE_SPEED = 0.1f; // Resistance weakens below this speed

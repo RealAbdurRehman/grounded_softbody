@@ -30,6 +30,22 @@ bool apart(Vec3 low, Vec3 high, Vec3 other_low, Vec3 other_high, float gap) {
 	       high.y + gap < other_low.y || low.z - gap > other_high.z || high.z + gap < other_low.z;
 }
 
+bool rim_near(const Shape &shape, const Axes &turn, Vec3 centre, Vec3 low, Vec3 high) {
+	const float gap = shape.round + DEEPEST;
+
+	const auto near = [&](Vec3 from, Vec3 to) {
+		const Vec3 a = centre + turn.out(from);
+		const Vec3 b = centre + turn.out(to);
+
+		return !apart(lowest(a, b), highest(a, b), low, high, gap);
+	};
+
+	return std::any_of(shape.corners.begin(), shape.corners.end(),
+	                   [&](const Corner &corner) { return near(corner.at, corner.inner); }) ||
+	       std::any_of(shape.edges.begin(), shape.edges.end(),
+	                   [&](const Edge &edge) { return near(edge.from, edge.to); });
+}
+
 Vec3 spread(const Axes &turn, Vec3 reach) {
 	const auto size = [](Vec3 v) { return Vec3{std::fabs(v.x), std::fabs(v.y), std::fabs(v.z)}; };
 
@@ -87,6 +103,9 @@ void Skin::add(const Lattice &lattice, const Shape &shape, Body *body, Vec3 cent
 	const Vec3 reach = spread(turn, shape.reach);
 	const float moving = body ? length(body->velocity) + length(body->spin) * body->reach : 0.0f;
 
+	Vec3 low = {INFINITY, INFINITY, INFINITY};
+	Vec3 high = low * -1.0f;
+
 	for (size_t i = 0; i < lattice.triangles.size(); i++) {
 		const Triangle &triangle = lattice.triangles[i];
 
@@ -106,6 +125,10 @@ void Skin::add(const Lattice &lattice, const Shape &shape, Body *body, Vec3 cent
 
 		other.triangles.push_back(static_cast<int32_t>(i));
 
+		const Vec3 grow = {margin, margin, margin};
+		low = lowest(low, lowest(a, lowest(b, c)) - grow);
+		high = highest(high, highest(a, highest(b, c)) + grow);
+
 		const int32_t ends[3][2] = {
 		    {triangle.a, triangle.b}, {triangle.b, triangle.c}, {triangle.c, triangle.a}};
 
@@ -115,7 +138,7 @@ void Skin::add(const Lattice &lattice, const Shape &shape, Body *body, Vec3 cent
 			                       triangle.shortest});
 	}
 
-	if (other.triangles.empty())
+	if (other.triangles.empty() || !rim_near(shape, turn, middle, low, high))
 		return;
 
 	const auto before = [](const Side &x, const Side &y) {
