@@ -16,11 +16,16 @@ struct Lattice {
 	std::vector<float> grip;
 	std::vector<uint8_t> skinned; // Nodes that are part of a triangle
 
-	std::vector<float> surface; // Scales each nodes drag
+	std::vector<float> surface; // Scales each node's drag
 	std::vector<float> volume;  // Scales how much each node floats
 
 	std::vector<Beam> beams;
 	std::vector<Triangle> triangles;
+
+	// Used when cores share a body
+	std::vector<Vec3> pulls;
+	std::vector<int32_t> first_end;
+	std::vector<int32_t> ends;
 
 	float floor_push = 0.0f;
 

@@ -57,6 +57,8 @@ void Workers::rest() {
 }
 
 void Workers::run(int jobs, const std::function<void(int)> &job) {
+	busy = true;
+
 	current = &job;
 	left.store(jobs, std::memory_order_relaxed);
 
@@ -69,6 +71,12 @@ void Workers::run(int jobs, const std::function<void(int)> &job) {
 	int checks = 0;
 	while (left.load(std::memory_order_acquire) > 0)
 		wait_a_bit(checks);
+
+	busy = false;
+}
+
+bool Workers::idle() const {
+	return awake && !busy && !threads.empty();
 }
 
 void Workers::stop() {

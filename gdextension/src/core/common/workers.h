@@ -20,6 +20,8 @@ struct Workers {
 	void run(int jobs, const std::function<void(int)> &job); // Does the jobs
 	void stop();
 
+	bool idle() const; // Awake with nothing to do
+
   private:
 	bool take();
 	void work();
@@ -30,6 +32,8 @@ struct Workers {
 	std::condition_variable called;
 
 	std::atomic<bool> awake{false};
+
+	bool busy = false;
 	bool quitting = false;
 
 	std::atomic<uint64_t> ticket{0}; // Which job is next

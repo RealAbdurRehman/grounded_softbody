@@ -3,6 +3,8 @@
 #include "core/common/constants.h"
 #include "core/common/workers.h"
 
+#include "core/forces/beams.h"
+
 #include <algorithm>
 #include <map>
 
@@ -172,6 +174,21 @@ std::vector<std::vector<size_t>> units_of(const std::vector<std::vector<Held>> &
 	return units;
 }
 
+// One body has most of the beams
+bool one_body_leads(const std::vector<Member> &members) {
+	const Lattice *largest = members.front().lattice;
+	size_t total = 0;
+
+	for (const Member &member : members) {
+		total += member.lattice->beams.size();
+
+		if (member.lattice->beams.size() > largest->beams.size())
+			largest = member.lattice;
+	}
+
+	return worth_splitting(*largest) && largest->beams.size() * 2 > total;
+}
+
 void load(const std::vector<Held> &held, const std::vector<Shared> &shared) {
 	for (const Held &hold : held) {
 		const Shared &crate = shared[hold.shared];
@@ -244,11 +261,21 @@ int advance_together(std::vector<Member> &members, double delta) {
 		}
 	};
 
-	if (count > 1)
+	const bool split = one_body_leads(members);
+
+	const auto every = [&](const std::function<void(int)> &job) {
+		if (split)
+			for (int unit = 0; unit < count; unit++)
+				job(unit);
+		else
+			workers.run(count, job);
+	};
+
+	if (split || count > 1)
 		workers.wake();
 
 	if (meetings.empty()) {
-		workers.run(count, [&](int unit) {
+		every([&](int unit) {
 			for (int step = 0; step < steps; step++) {
 				press(unit);
 				move(unit);
@@ -256,12 +283,12 @@ int advance_together(std::vector<Member> &members, double delta) {
 		});
 	} else {
 		for (int step = 0; step < steps; step++) {
-			workers.run(count, press);
+			every(press);
 
 			for (const Meeting &meeting : meetings)
 				meeting.contact->resolve(*meeting.mine, *meeting.theirs, meeting.radius);
 
-			workers.run(count, move);
+			every(move);
 		}
 	}
 
