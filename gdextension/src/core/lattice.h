@@ -14,6 +14,10 @@ struct Lattice {
 	std::vector<Vec3> force;     // Zeroed each step
 	std::vector<float> inv_mass; // 1 / mass
 	std::vector<float> grip;
+	std::vector<uint8_t> skinned; // Nodes that are part of a triangle
+
+	std::vector<float> surface; // Scales each nodes drag
+	std::vector<float> volume;  // Scales how much each node floats
 
 	std::vector<Beam> beams;
 	std::vector<Triangle> triangles;

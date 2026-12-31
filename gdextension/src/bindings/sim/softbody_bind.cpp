@@ -20,8 +20,13 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_floor", "height", "friction"), &SoftBodySim::set_floor);
 	ClassDB::bind_method(D_METHOD("set_node_grip", "node", "grip"), &SoftBodySim::set_node_grip);
 	ClassDB::bind_method(D_METHOD("set_node_radius", "radius"), &SoftBodySim::set_node_radius);
+	ClassDB::bind_method(D_METHOD("set_node_coefs", "node", "surface", "volume"),
+	                     &SoftBodySim::set_node_coefs);
+
 	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform", "grip"),
 	                     &SoftBodySim::add_collider);
+	ClassDB::bind_method(D_METHOD("add_soft_ground", "shape", "transform", "grip", "fluid", "bed"),
+	                     &SoftBodySim::add_soft_ground);
 
 	ClassDB::bind_method(D_METHOD("set_body", "id", "transform", "centre", "inv_mass", "inertia",
 	                              "velocity", "spin", "gravity", "grip"),

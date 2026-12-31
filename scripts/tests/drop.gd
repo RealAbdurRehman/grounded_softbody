@@ -87,8 +87,15 @@ func _add_skin(sim: SoftBodySim) -> void:
 					var corner: int = _node_at(cell)
 					var opposite: int = _node_at(cell + step_u + step_v)
 
-					sim.add_triangle(corner, _node_at(cell + step_u), opposite)
-					sim.add_triangle(corner, opposite, _node_at(cell + step_v))
+					var along_u: int = _node_at(cell + step_u)
+					var along_v: int = _node_at(cell + step_v)
+
+					if side == 0:
+						sim.add_triangle(corner, opposite, along_u)
+						sim.add_triangle(corner, along_v, opposite)
+					else:
+						sim.add_triangle(corner, along_u, opposite)
+						sim.add_triangle(corner, opposite, along_v)
 
 
 func _node_at(cell: Vector3i) -> int:

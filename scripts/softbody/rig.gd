@@ -42,4 +42,15 @@ func _add_colliders(sim: SoftBodySim) -> void:
 
 		if (body and body is not AnimatableBody3D and not collision.disabled):
 			var grip := GroundType.values(body.physics_material_override)
-			sim.add_collider(collision.shape, collision.global_transform, grip)
+			var ground := body.physics_material_override as GroundType
+
+			if ground and ground.is_soft():
+				sim.add_soft_ground(
+					collision.shape,
+					collision.global_transform,
+					grip,
+					ground.fluid(),
+					ground.bed(),
+				)
+			else:
+				sim.add_collider(collision.shape, collision.global_transform, grip)

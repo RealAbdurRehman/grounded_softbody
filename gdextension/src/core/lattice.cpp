@@ -17,6 +17,10 @@ int Lattice::add_node(double x, double y, double z, float mass) {
 	force.push_back({});
 	inv_mass.push_back(1.0f / mass);
 	grip.push_back(1.0f);
+	skinned.push_back(0);
+
+	surface.push_back(1.0f);
+	volume.push_back(1.0f);
 
 	return static_cast<int>(position.size()) - 1;
 }
@@ -31,6 +35,7 @@ int Lattice::add_beam(int a, int b, float spring, float damp) {
 
 int Lattice::add_triangle(int a, int b, int c) {
 	Triangle triangle = {a, b, c};
+	skinned[a] = skinned[b] = skinned[c] = 1;
 
 	const int ends[3][2] = {{a, b}, {b, c}, {c, a}};
 	for (int side = 0; side < 3; side++) {

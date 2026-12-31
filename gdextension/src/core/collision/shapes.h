@@ -1,6 +1,8 @@
 #pragma once
 
 #include "core/collision/grip.h"
+#include "core/ground/soft.h"
+
 #include "core/common/vec3.h"
 
 #include <stdint.h>
@@ -45,6 +47,8 @@ struct Shape {
 
 	Grip grip;
 	bool own_grip = false;
+
+	Soft soft;
 };
 
 void set_hull(Shape &shape, const std::vector<Vec3> &points);

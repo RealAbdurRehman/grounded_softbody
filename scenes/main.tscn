@@ -19,6 +19,11 @@
 [ext_resource type="PhysicsMaterial" path="res://assets/grounds/mud.tres" id="17_2f3dj"]
 [ext_resource type="PhysicsMaterial" path="res://assets/grounds/snow.tres" id="18_yq6so"]
 [ext_resource type="PhysicsMaterial" path="res://assets/grounds/ice.tres" id="19_fv21b"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/water.tres" id="20_y6deb"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/concrete.tres" id="21_og1vs"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/soft_mud.tres" id="22_2wyq8"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/soft_sand.tres" id="23_vxglm"]
+[ext_resource type="PhysicsMaterial" path="res://assets/grounds/soft_snow.tres" id="24_2f3dj"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tefeu"]
 sky_top_color = Color(0.36, 0.54, 0.78, 1)
@@ -901,6 +906,236 @@ size = Vector3(8, 0.1, 8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_mlv25"]
 size = Vector3(8, 0.1, 8)
 
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_yq6so"]
+frequency = 0.012
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_fv21b"]
+noise = SubResource("FastNoiseLite_yq6so")
+seamless = true
+as_normal_map = true
+bump_strength = 1.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qkpxi"]
+transparency = 1
+albedo_color = Color(0.04, 0.15, 0.17, 0.66)
+roughness = 0.04
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_fv21b")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_j8jky"]
+size = Vector3(6, 1.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kmb1v"]
+size = Vector3(6, 1.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_c6pm6"]
+size = Vector3(0.3, 1.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5he1u"]
+size = Vector3(0.3, 1.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chjal"]
+size = Vector3(0.3, 1.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cjqg0"]
+size = Vector3(0.3, 1.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vc5cj"]
+size = Vector3(6.6, 1.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nvyfr"]
+size = Vector3(6.6, 1.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bjg73"]
+size = Vector3(6.6, 1.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bu4jf"]
+size = Vector3(6.6, 1.5, 0.3)
+
+[sub_resource type="Gradient" id="Gradient_o7ddy"]
+colors = PackedColorArray(0.45, 0.45, 0.45, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_0loja"]
+seed = 7
+frequency = 0.008
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ids8r"]
+noise = SubResource("FastNoiseLite_0loja")
+color_ramp = SubResource("Gradient_o7ddy")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_dnhof"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_1v6qk"]
+noise = SubResource("FastNoiseLite_dnhof")
+seamless = true
+as_normal_map = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_augu2"]
+albedo_color = Color(0.23, 0.14, 0.07, 1)
+albedo_texture = SubResource("NoiseTexture2D_ids8r")
+metallic_specular = 0.2
+roughness = 0.72
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_1v6qk")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_tm6hj"]
+size = Vector3(6, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kf5aa"]
+size = Vector3(6, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ro3en"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_od4ux"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_152kg"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r4e17"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a82wo"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gdvew"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kjtvk"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xrs0c"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="Gradient" id="Gradient_xljpf"]
+colors = PackedColorArray(0.78, 0.78, 0.78, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_j4bwh"]
+seed = 7
+frequency = 0.008
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ksmap"]
+noise = SubResource("FastNoiseLite_j4bwh")
+color_ramp = SubResource("Gradient_xljpf")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ygd8o"]
+frequency = 0.06
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_2s0kr"]
+noise = SubResource("FastNoiseLite_ygd8o")
+seamless = true
+as_normal_map = true
+bump_strength = 5.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xaipn"]
+albedo_color = Color(0.6, 0.49, 0.33, 1)
+albedo_texture = SubResource("NoiseTexture2D_ksmap")
+metallic_specular = 0.2
+roughness = 0.95
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_2s0kr")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_ndrjj"]
+size = Vector3(6, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ih3m7"]
+size = Vector3(6, 0.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_11yus"]
+size = Vector3(0.3, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b6ruc"]
+size = Vector3(0.3, 0.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_155or"]
+size = Vector3(0.3, 0.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vtx2l"]
+size = Vector3(0.3, 0.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_63lxy"]
+size = Vector3(6.6, 0.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fjhjs"]
+size = Vector3(6.6, 0.4, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bfu41"]
+size = Vector3(6.6, 0.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r4ag1"]
+size = Vector3(6.6, 0.4, 0.3)
+
+[sub_resource type="Gradient" id="Gradient_v0wtd"]
+colors = PackedColorArray(0.88, 0.88, 0.88, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_sgvw8"]
+seed = 7
+frequency = 0.008
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_6nfnn"]
+noise = SubResource("FastNoiseLite_sgvw8")
+color_ramp = SubResource("Gradient_v0wtd")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4ue30"]
+frequency = 0.012
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_k42av"]
+noise = SubResource("FastNoiseLite_4ue30")
+seamless = true
+as_normal_map = true
+bump_strength = 7.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gr8w0"]
+albedo_color = Color(0.68, 0.71, 0.76, 1)
+albedo_texture = SubResource("NoiseTexture2D_6nfnn")
+metallic_specular = 0.2
+roughness = 0.65
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_k42av")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_673bd"]
+size = Vector3(6, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_akjxb"]
+size = Vector3(6, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vrx01"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1uevf"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tc087"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_73205"]
+size = Vector3(0.3, 0.5, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0tljd"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mgpkq"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xmrkg"]
+size = Vector3(6.6, 0.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wvlrk"]
+size = Vector3(6.6, 0.5, 0.3)
+
 [node name="Main" type="Node3D" unique_id=578049990]
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=1114759912]
@@ -1470,7 +1705,7 @@ mesh = SubResource("BoxMesh_gm02q")
 shape = SubResource("BoxShape3D_07pt3")
 
 [node name="Ramps" type="Node3D" parent="Objects/World" unique_id=1866779685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -20)
 
 [node name="Box1" type="StaticBody3D" parent="Objects/World/Ramps" unique_id=626342255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 1.85, -12)
@@ -2245,3 +2480,246 @@ billboard = 1
 text = "Ice"
 font_size = 96
 outline_size = 16
+
+[node name="SoftGround" type="Node3D" parent="Objects/World" unique_id=1968722547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -45)
+
+[node name="Water" type="Node3D" parent="Objects/World/SoftGround" unique_id=1564245654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -12)
+
+[node name="Fill" type="StaticBody3D" parent="Objects/World/SoftGround/Water" unique_id=425695327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+collision_layer = 0
+collision_mask = 0
+physics_material_override = ExtResource("20_y6deb")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Water/Fill" unique_id=1716221645]
+material_override = SubResource("StandardMaterial3D_qkpxi")
+mesh = SubResource("BoxMesh_j8jky")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Water/Fill" unique_id=818411182]
+shape = SubResource("BoxShape3D_kmb1v")
+
+[node name="Left" type="StaticBody3D" parent="Objects/World/SoftGround/Water" unique_id=1367251461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.75, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Water/Left" unique_id=157726950]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_c6pm6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Water/Left" unique_id=209387675]
+shape = SubResource("BoxShape3D_5he1u")
+
+[node name="Right" type="StaticBody3D" parent="Objects/World/SoftGround/Water" unique_id=276114222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.75, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Water/Right" unique_id=1049647983]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_chjal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Water/Right" unique_id=1909495857]
+shape = SubResource("BoxShape3D_cjqg0")
+
+[node name="Far" type="StaticBody3D" parent="Objects/World/SoftGround/Water" unique_id=1534904774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Water/Far" unique_id=668292854]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_vc5cj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Water/Far" unique_id=1741281695]
+shape = SubResource("BoxShape3D_nvyfr")
+
+[node name="Near" type="StaticBody3D" parent="Objects/World/SoftGround/Water" unique_id=473929097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Water/Near" unique_id=1759863570]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_bjg73")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Water/Near" unique_id=1699143906]
+shape = SubResource("BoxShape3D_bu4jf")
+
+[node name="Mud" type="Node3D" parent="Objects/World/SoftGround" unique_id=1815320862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -12)
+
+[node name="Fill" type="StaticBody3D" parent="Objects/World/SoftGround/Mud" unique_id=516056569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+collision_layer = 0
+collision_mask = 0
+physics_material_override = ExtResource("22_2wyq8")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Mud/Fill" unique_id=1449867914]
+material_override = SubResource("StandardMaterial3D_augu2")
+mesh = SubResource("BoxMesh_tm6hj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Mud/Fill" unique_id=1437594407]
+shape = SubResource("BoxShape3D_kf5aa")
+
+[node name="Left" type="StaticBody3D" parent="Objects/World/SoftGround/Mud" unique_id=305915957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.25, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Mud/Left" unique_id=1447975407]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_ro3en")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Mud/Left" unique_id=1950133804]
+shape = SubResource("BoxShape3D_od4ux")
+
+[node name="Right" type="StaticBody3D" parent="Objects/World/SoftGround/Mud" unique_id=1996503441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.25, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Mud/Right" unique_id=1774199375]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_152kg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Mud/Right" unique_id=1871799835]
+shape = SubResource("BoxShape3D_r4e17")
+
+[node name="Far" type="StaticBody3D" parent="Objects/World/SoftGround/Mud" unique_id=355812603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Mud/Far" unique_id=1644671403]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_a82wo")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Mud/Far" unique_id=112256695]
+shape = SubResource("BoxShape3D_gdvew")
+
+[node name="Near" type="StaticBody3D" parent="Objects/World/SoftGround/Mud" unique_id=1150032493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Mud/Near" unique_id=1877888308]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_kjtvk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Mud/Near" unique_id=1827083703]
+shape = SubResource("BoxShape3D_xrs0c")
+
+[node name="Sand" type="Node3D" parent="Objects/World/SoftGround" unique_id=983078430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -12)
+
+[node name="Fill" type="StaticBody3D" parent="Objects/World/SoftGround/Sand" unique_id=820755130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+collision_layer = 0
+collision_mask = 0
+physics_material_override = ExtResource("23_vxglm")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Sand/Fill" unique_id=1208027907]
+material_override = SubResource("StandardMaterial3D_xaipn")
+mesh = SubResource("BoxMesh_ndrjj")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Sand/Fill" unique_id=553329937]
+shape = SubResource("BoxShape3D_ih3m7")
+
+[node name="Left" type="StaticBody3D" parent="Objects/World/SoftGround/Sand" unique_id=509817447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.2, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Sand/Left" unique_id=1282387273]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_11yus")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Sand/Left" unique_id=1190607222]
+shape = SubResource("BoxShape3D_b6ruc")
+
+[node name="Right" type="StaticBody3D" parent="Objects/World/SoftGround/Sand" unique_id=2122281132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.2, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Sand/Right" unique_id=1644711073]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_155or")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Sand/Right" unique_id=349761358]
+shape = SubResource("BoxShape3D_vtx2l")
+
+[node name="Far" type="StaticBody3D" parent="Objects/World/SoftGround/Sand" unique_id=987110120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Sand/Far" unique_id=2072152893]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_63lxy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Sand/Far" unique_id=778945881]
+shape = SubResource("BoxShape3D_fjhjs")
+
+[node name="Near" type="StaticBody3D" parent="Objects/World/SoftGround/Sand" unique_id=2113160488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Sand/Near" unique_id=1061782158]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_bfu41")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Sand/Near" unique_id=1960987847]
+shape = SubResource("BoxShape3D_r4ag1")
+
+[node name="Snow" type="Node3D" parent="Objects/World/SoftGround" unique_id=1185508993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -12)
+
+[node name="Fill" type="StaticBody3D" parent="Objects/World/SoftGround/Snow" unique_id=1635642857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+collision_layer = 0
+collision_mask = 0
+physics_material_override = ExtResource("24_2f3dj")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Snow/Fill" unique_id=1930710939]
+material_override = SubResource("StandardMaterial3D_gr8w0")
+mesh = SubResource("BoxMesh_673bd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Snow/Fill" unique_id=1995965983]
+shape = SubResource("BoxShape3D_akjxb")
+
+[node name="Left" type="StaticBody3D" parent="Objects/World/SoftGround/Snow" unique_id=998040488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.15, 0.25, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Snow/Left" unique_id=964592680]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_vrx01")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Snow/Left" unique_id=198312659]
+shape = SubResource("BoxShape3D_1uevf")
+
+[node name="Right" type="StaticBody3D" parent="Objects/World/SoftGround/Snow" unique_id=1099330268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.25, 0)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Snow/Right" unique_id=477377887]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_tc087")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Snow/Right" unique_id=635954959]
+shape = SubResource("BoxShape3D_73205")
+
+[node name="Far" type="StaticBody3D" parent="Objects/World/SoftGround/Snow" unique_id=364297834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Snow/Far" unique_id=1565214248]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_0tljd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Snow/Far" unique_id=130591302]
+shape = SubResource("BoxShape3D_mgpkq")
+
+[node name="Near" type="StaticBody3D" parent="Objects/World/SoftGround/Snow" unique_id=213490661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 3.15)
+physics_material_override = ExtResource("21_og1vs")
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/World/SoftGround/Snow/Near" unique_id=1539512019]
+material_override = ExtResource("5_85g3d")
+mesh = SubResource("BoxMesh_xmrkg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Objects/World/SoftGround/Snow/Near" unique_id=364891898]
+shape = SubResource("BoxShape3D_wvlrk")

@@ -6,6 +6,8 @@
 #include "core/collision/self_collision.h"
 #include "core/collision/skin.h"
 
+#include "core/ground/soft_ground.h"
+
 #include "core/interaction/grab.h"
 
 #include "core/lattice.h"
@@ -17,6 +19,8 @@ struct Solver {
 	Bodies bodies;
 	SelfCollision self_collision;
 	Skin skin;
+
+	SoftGround soft_ground;
 
 	Grab grab;
 

@@ -19,6 +19,7 @@ bool paints_floor(const Shape &shape, float above) {
 
 void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds) {
 	near.clear();
+	soft_near.clear();
 	painted.clear();
 
 	if (shapes.empty() || lattice.position.empty())
@@ -52,6 +53,13 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 			continue;
 		}
 
+		if (shape.soft.any()) {
+			if (centre.y - reach.y <= high.y && centre.y + reach.y >= low.y)
+				soft_near.push_back({&shape, centre});
+
+			continue;
+		}
+
 		if (centre.y + shape.reach.y + radius <= floor_y + MIN_LENGTH ||
 		    centre.y - reach.y > high.y || centre.y + reach.y < low.y)
 			continue;
@@ -61,13 +69,14 @@ void Colliders::gather(const Lattice &lattice, const Floor &floor, float seconds
 }
 
 const Grip &Colliders::ground_under(Vec3 position, const Grip &otherwise) const {
-	for (const Near &patch : painted) {
-		const Vec3 out = position - patch.centre;
+	for (const std::vector<Near> *patches : {&soft_near, &painted})
+		for (const Near &patch : *patches) {
+			const Vec3 out = position - patch.centre;
 
-		if (std::fabs(dot(out, patch.shape->axis_x)) <= patch.shape->half.x &&
-		    std::fabs(dot(out, patch.shape->axis_z)) <= patch.shape->half.z)
-			return patch.shape->grip;
-	}
+			if (std::fabs(dot(out, patch.shape->axis_x)) <= patch.shape->half.x &&
+			    std::fabs(dot(out, patch.shape->axis_z)) <= patch.shape->half.z)
+				return patch.shape->grip;
+		}
 
 	return otherwise;
 }

@@ -77,6 +77,14 @@ void SoftBodySim::set_node_grip(int p_node, float p_grip) {
 	lattice.grip[p_node] = p_grip;
 }
 
+void SoftBodySim::set_node_coefs(int p_node, float p_surface, float p_volume) {
+	ERR_FAIL_INDEX(p_node, lattice.position.size());
+	ERR_FAIL_COND_MSG(p_surface < 0.0f || p_volume < 0.0f, "Node values can't be below zero.");
+
+	lattice.surface[p_node] = p_surface;
+	lattice.volume[p_node] = p_volume;
+}
+
 int SoftBodySim::advance(double p_delta) {
 	return solver.advance(lattice, p_delta);
 }

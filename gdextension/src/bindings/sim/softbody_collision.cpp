@@ -53,6 +53,19 @@ bool make_shape(const Ref<Shape3D> &p_shape, Transform3D p_transform, Shape &sha
 
 	return true;
 }
+
+Shape slice(Shape shape, float shift, float height) {
+	shape.centre[0] += shape.axis_y.x * shift;
+	shape.centre[1] += shape.axis_y.y * shift;
+	shape.centre[2] += shape.axis_y.z * shift;
+
+	shape.half.y = 0.5f * height;
+
+	set_reach(shape);
+	set_features(shape);
+
+	return shape;
+}
 } // namespace
 
 void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform,
@@ -63,6 +76,32 @@ void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transf
 
 	shape.grip = to_grip(p_grip);
 	shape.own_grip = p_grip.x >= 0.0f;
+
+	solver.colliders.shapes.push_back(shape);
+}
+
+void SoftBodySim::add_soft_ground(const Ref<Shape3D> &p_shape, Transform3D p_transform,
+                                  Vector4 p_grip, Vector4 p_fluid, Vector2 p_bed) {
+	Shape shape;
+	if (!make_shape(p_shape, p_transform, shape))
+		return;
+
+	const Soft soft = {p_bed.x, p_fluid.x, p_fluid.y, p_fluid.z, p_fluid.w, p_bed.y};
+
+	ERR_FAIL_COND_MSG(shape.type != SHAPE_BOX, "Soft ground needs a box.");
+	ERR_FAIL_COND_MSG(soft.liquid() && shape.axis_y.y < 0.99f, "Liquid needs a level box.");
+
+	shape.grip = to_grip(p_grip);
+	shape.own_grip = true;
+
+	const float height = 2.0f * shape.half.y;
+	const float depth = std::min(soft.level, height);
+
+	if (depth < height)
+		solver.colliders.shapes.push_back(slice(shape, -0.5f * depth, height - depth));
+
+	shape = slice(shape, 0.5f * (height - depth), depth);
+	shape.soft = soft;
 
 	solver.colliders.shapes.push_back(shape);
 }

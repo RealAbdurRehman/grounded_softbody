@@ -39,7 +39,9 @@ void Solver::step(Lattice &lattice) {
 	apply_beam_forces(lattice, grab.piece.empty());
 
 	grab.apply(lattice, floor);
+	soft_ground.push(lattice, colliders);
 	accelerate(lattice);
+	soft_ground.slow(lattice);
 	bodies.accelerate();
 
 	self_collision.resolve(lattice, colliders.radius);

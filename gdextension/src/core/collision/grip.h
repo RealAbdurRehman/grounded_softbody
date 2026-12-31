@@ -5,6 +5,7 @@
 
 constexpr float MAX_SPEED_GRIP = 5.0f;
 
+// How well ground holds a sliding node
 struct Grip {
 	float still = 1.2f;
 	float sliding = 0.75f;

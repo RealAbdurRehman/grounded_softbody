@@ -28,7 +28,12 @@ struct Colliders {
 		return near;
 	}
 
+	const std::vector<Near> &soft_nearby() const {
+		return soft_near;
+	}
+
   private:
 	std::vector<Near> near;
+	std::vector<Near> soft_near;
 	std::vector<Near> painted;
 };
