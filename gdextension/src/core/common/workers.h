@@ -8,15 +8,16 @@
 #include <thread>
 #include <vector>
 
+// Shares jobs between spare cores
 struct Workers {
 	~Workers() {
 		stop();
 	}
 
-	void wake();
-	void rest();
+	void wake(); // Gets the threads ready
+	void rest(); // Lets the threads sleep
 
-	void run(int jobs, const std::function<void(int)> &job);
+	void run(int jobs, const std::function<void(int)> &job); // Does the jobs
 	void stop();
 
   private:
@@ -31,7 +32,7 @@ struct Workers {
 	std::atomic<bool> awake{false};
 	bool quitting = false;
 
-	std::atomic<uint64_t> ticket{0};
+	std::atomic<uint64_t> ticket{0}; // Which job is next
 	std::atomic<int> left{0};
 
 	const std::function<void(int)> *current = nullptr;

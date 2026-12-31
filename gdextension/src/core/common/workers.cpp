@@ -12,6 +12,7 @@ constexpr int QUICK_CHECKS = 64;
 
 constexpr uint64_t HALF = 0xffff;
 
+// Counts unused cores
 int spare_cores() {
 #if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
 	return 0;
@@ -30,6 +31,7 @@ int spare_cores() {
 #endif
 }
 
+// Waits without sleeping
 void wait_a_bit(int &checks) {
 	if (++checks > QUICK_CHECKS)
 		std::this_thread::yield();
