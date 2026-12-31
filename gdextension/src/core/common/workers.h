@@ -22,14 +22,22 @@ struct Workers {
 
 	bool idle() const; // Awake with nothing to do
 
+	bool can_run_alongside() const;
+	void start(std::function<void()> task);
+	void wait();
+
   private:
 	bool take();
 	void work();
+	void follow();
 
 	std::vector<std::thread> threads;
+	std::thread runner;
+	std::function<void()> alongside;
 
 	std::mutex mutex;
 	std::condition_variable called;
+	std::condition_variable changed;
 
 	std::atomic<bool> awake{false};
 

@@ -37,6 +37,10 @@ func _physics_process(delta: float) -> void:
 	_step_all(delta)
 
 
+func _process(_delta: float) -> void:
+	SoftBodySim.start_step.call_deferred()
+
+
 func simulate(sim: SoftBodySim) -> void:
 	_add_colliders(sim)
 

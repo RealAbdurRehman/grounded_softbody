@@ -8,6 +8,8 @@
 #include <godot_cpp/classes/sphere_shape3d.hpp>
 
 void SoftBodySim::set_node_radius(float p_radius) {
+	finish_step();
+
 	ERR_FAIL_COND_MSG(p_radius < 0.0f, "Node radius can't be below zero.");
 
 	solver.colliders.radius = p_radius;
@@ -70,6 +72,8 @@ Shape slice(Shape shape, float shift, float height) {
 
 void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform,
                                Vector4 p_grip) {
+	finish_step();
+
 	Shape shape;
 	if (!make_shape(p_shape, p_transform, shape))
 		return;
@@ -82,6 +86,8 @@ void SoftBodySim::add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transf
 
 void SoftBodySim::add_soft_ground(const Ref<Shape3D> &p_shape, Transform3D p_transform,
                                   Vector4 p_grip, Vector4 p_fluid, Vector2 p_bed) {
+	finish_step();
+
 	Shape shape;
 	if (!make_shape(p_shape, p_transform, shape))
 		return;
@@ -109,6 +115,8 @@ void SoftBodySim::add_soft_ground(const Ref<Shape3D> &p_shape, Transform3D p_tra
 bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_centre,
                            float p_inv_mass, Basis p_inertia, Vector3 p_velocity, Vector3 p_spin,
                            Vector3 p_gravity, Vector4 p_grip) {
+	finish_step();
+
 	Body *body = solver.bodies.find(p_id);
 	const bool added = body == nullptr;
 
@@ -152,6 +160,8 @@ bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_cent
 
 void SoftBodySim::add_body_shape(int64_t p_id, const Ref<Shape3D> &p_shape,
                                  Transform3D p_transform) {
+	finish_step();
+
 	Body *body = solver.bodies.find(p_id);
 	ERR_FAIL_NULL_MSG(body, "No body with that id.");
 
@@ -162,6 +172,8 @@ void SoftBodySim::add_body_shape(int64_t p_id, const Ref<Shape3D> &p_shape,
 
 void SoftBodySim::add_body_support(int64_t p_id, Vector3 p_point, Vector3 p_normal,
                                    Vector3 p_velocity) {
+	finish_step();
+
 	Body *body = solver.bodies.find(p_id);
 	ERR_FAIL_NULL_MSG(body, "No body with that id.");
 
@@ -173,13 +185,13 @@ void SoftBodySim::add_body_support(int64_t p_id, Vector3 p_point, Vector3 p_norm
 }
 
 Vector3 SoftBodySim::get_body_impulse(int64_t p_id) {
-	const Body *body = solver.bodies.find(p_id);
+	const Body *body = stepping ? nullptr : solver.bodies.find(p_id);
 
 	return body ? to_vector3(body->impulse) : Vector3();
 }
 
 Vector3 SoftBodySim::get_body_twist(int64_t p_id) {
-	const Body *body = solver.bodies.find(p_id);
+	const Body *body = stepping ? nullptr : solver.bodies.find(p_id);
 
 	return body ? to_vector3(body->twist) : Vector3();
 }

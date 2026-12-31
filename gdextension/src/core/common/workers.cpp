@@ -79,6 +79,27 @@ bool Workers::idle() const {
 	return awake && !busy && !threads.empty();
 }
 
+bool Workers::can_run_alongside() const {
+	return spare_cores() > 0;
+}
+
+void Workers::start(std::function<void()> task) {
+	if (!runner.joinable())
+		runner = std::thread([this] { follow(); });
+
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		alongside = std::move(task);
+	}
+
+	changed.notify_all();
+}
+
+void Workers::wait() {
+	std::unique_lock<std::mutex> lock(mutex);
+	changed.wait(lock, [this] { return !alongside; });
+}
+
 void Workers::stop() {
 	{
 		std::lock_guard<std::mutex> lock(mutex);
@@ -86,6 +107,10 @@ void Workers::stop() {
 	}
 
 	called.notify_all();
+	changed.notify_all();
+
+	if (runner.joinable())
+		runner.join();
 
 	for (std::thread &thread : threads)
 		thread.join();
@@ -109,6 +134,24 @@ bool Workers::take() {
 	}
 
 	return true;
+}
+
+void Workers::follow() {
+	std::unique_lock<std::mutex> lock(mutex);
+
+	while (true) {
+		changed.wait(lock, [this] { return quitting || alongside; });
+
+		if (!alongside)
+			return;
+
+		lock.unlock();
+		alongside();
+		lock.lock();
+
+		alongside = nullptr;
+		changed.notify_all();
+	}
 }
 
 void Workers::work() {

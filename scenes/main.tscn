@@ -1161,17 +1161,17 @@ far = 1000.0
 script = ExtResource("1_tefeu")
 
 [node name="DropTest1" type="Node3D" parent="." unique_id=1674685526]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("2_o6xl0")
 nodes = Vector3i(4, 10, 4)
-length_m = 4.0
+length_m = 5.0
 tilt_deg = 90.0
 
 [node name="DropTest2" type="Node3D" parent="." unique_id=466448236]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
 script = ExtResource("2_o6xl0")
 nodes = Vector3i(4, 10, 4)
-length_m = 4.0
+length_m = 5.0
 
 [node name="Objects" type="Node3D" parent="." unique_id=2070510250]
 

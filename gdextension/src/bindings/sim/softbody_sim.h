@@ -17,10 +17,24 @@ class SoftBodySim : public RefCounted {
 	Lattice lattice;
 	Solver solver; // The solver itself
 
+	Lattice shown;
+	int shown_grab = -1;
+	bool shown_exploded = false;
+
+	bool stepping = false;
+	float fade_later = 1.0f;
+
+	const Lattice &seen() const;
+
   protected:
 	static void _bind_methods();
 
   public:
+	~SoftBodySim();
+
+	static void finish_step();
+	static void start_step();
+
 	int add_node(Vector3 p_position, float p_mass);
 	int add_beam(int p_a, int p_b, float p_spring, float p_damp);
 	int add_triangle(int p_a, int p_b, int p_c);
@@ -49,7 +63,7 @@ class SoftBodySim : public RefCounted {
 	AABB get_bounds(double p_ahead) const;
 
 	int advance(double p_delta);
-	static int advance_together(const TypedArray<SoftBodySim> &p_sims, double p_delta);
+	static void advance_together(const TypedArray<SoftBodySim> &p_sims, double p_delta);
 
 	Vector3 get_node_position(int p_node) const;
 	Vector3 get_node_velocity(int p_node) const;

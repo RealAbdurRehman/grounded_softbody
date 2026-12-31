@@ -6,24 +6,28 @@
 #include <algorithm>
 
 Vector3 SoftBodySim::get_node_position(int p_node) const {
-	ERR_FAIL_INDEX_V(p_node, lattice.position.size(), Vector3());
+	ERR_FAIL_INDEX_V(p_node, seen().position.size(), Vector3());
 
-	return world_position(lattice, p_node);
+	return world_position(seen(), p_node);
 }
 
 Vector3 SoftBodySim::get_node_velocity(int p_node) const {
-	ERR_FAIL_INDEX_V(p_node, lattice.velocity.size(), Vector3());
+	ERR_FAIL_INDEX_V(p_node, seen().velocity.size(), Vector3());
 
-	return to_vector3(lattice.velocity[p_node]);
+	return to_vector3(seen().velocity[p_node]);
 }
 
 void SoftBodySim::set_node_velocity(int p_node, Vector3 p_velocity) {
+	finish_step();
+
 	ERR_FAIL_INDEX(p_node, lattice.velocity.size());
 
 	lattice.velocity[p_node] = to_vec3(p_velocity);
 }
 
 AABB SoftBodySim::get_bounds(double p_ahead) const {
+	finish_step();
+
 	if (lattice.position.empty())
 		return AABB();
 
@@ -39,6 +43,8 @@ AABB SoftBodySim::get_bounds(double p_ahead) const {
 }
 
 float SoftBodySim::get_beam_length(int p_beam) const {
+	finish_step();
+
 	ERR_FAIL_INDEX_V(p_beam, lattice.beams.size(), 0.0f);
 	const Beam &beam = lattice.beams[p_beam];
 
@@ -46,9 +52,11 @@ float SoftBodySim::get_beam_length(int p_beam) const {
 }
 
 float SoftBodySim::get_stability() const {
+	finish_step();
+
 	return beam_stability(lattice);
 }
 
 bool SoftBodySim::has_exploded() const {
-	return solver.exploded;
+	return stepping ? shown_exploded : solver.exploded;
 }

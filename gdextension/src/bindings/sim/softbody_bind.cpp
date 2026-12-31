@@ -42,6 +42,7 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("advance", "delta"), &SoftBodySim::advance);
 	ClassDB::bind_static_method("SoftBodySim", D_METHOD("advance_together", "sims", "delta"),
 	                            &SoftBodySim::advance_together);
+	ClassDB::bind_static_method("SoftBodySim", D_METHOD("start_step"), &SoftBodySim::start_step);
 
 	ClassDB::bind_method(D_METHOD("get_node_position", "node"), &SoftBodySim::get_node_position);
 	ClassDB::bind_method(D_METHOD("get_node_velocity", "node"), &SoftBodySim::get_node_velocity);
