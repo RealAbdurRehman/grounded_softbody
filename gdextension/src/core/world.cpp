@@ -1,6 +1,7 @@
 #include "core/world.h"
 
 #include "core/common/constants.h"
+#include "core/common/workers.h"
 
 #include <algorithm>
 #include <map>
@@ -141,6 +142,36 @@ std::vector<std::vector<Held>> share(std::vector<Member> &members, std::vector<S
 	return held;
 }
 
+std::vector<std::vector<size_t>> units_of(const std::vector<std::vector<Held>> &held) {
+	std::vector<size_t> unit(held.size());
+
+	for (size_t i = 0; i < held.size(); i++) {
+		unit[i] = i;
+
+		for (const Held &mine : held[i])
+			for (size_t j = 0; j < i; j++)
+				for (const Held &theirs : held[j])
+					if (theirs.shared == mine.shared)
+						std::replace(unit.begin(), unit.begin() + i + 1, size_t{unit[i]},
+						             size_t{unit[j]});
+	}
+
+	std::vector<std::vector<size_t>> units;
+
+	for (size_t first = 0; first < held.size(); first++) {
+		std::vector<size_t> grouped;
+
+		for (size_t i = 0; i < held.size(); i++)
+			if (unit[i] == first)
+				grouped.push_back(i);
+
+		if (!grouped.empty())
+			units.push_back(grouped);
+	}
+
+	return units;
+}
+
 void load(const std::vector<Held> &held, const std::vector<Shared> &shared) {
 	for (const Held &hold : held) {
 		const Shared &crate = shared[hold.shared];
@@ -194,22 +225,47 @@ int advance_together(std::vector<Member> &members, double delta) {
 
 	const std::vector<Meeting> meetings = meet(members, steps * DT);
 
-	for (int step = 0; step < steps; step++) {
-		for (size_t i = 0; i < members.size(); i++) {
+	const std::vector<std::vector<size_t>> units = units_of(held);
+	const int count = static_cast<int>(units.size());
+
+	const std::function<void(int)> press = [&](int unit) {
+		for (const size_t i : units[unit]) {
 			load(held[i], shared);
 			members[i].solver->press(*members[i].lattice);
 			store(held[i], shared);
 		}
+	};
 
-		for (const Meeting &meeting : meetings)
-			meeting.contact->resolve(*meeting.mine, *meeting.theirs, meeting.radius);
-
-		for (size_t i = 0; i < members.size(); i++) {
+	const std::function<void(int)> move = [&](int unit) {
+		for (const size_t i : units[unit]) {
 			load(held[i], shared);
 			members[i].solver->move(*members[i].lattice);
 			store(held[i], shared);
 		}
+	};
+
+	if (count > 1)
+		workers.wake();
+
+	if (meetings.empty()) {
+		workers.run(count, [&](int unit) {
+			for (int step = 0; step < steps; step++) {
+				press(unit);
+				move(unit);
+			}
+		});
+	} else {
+		for (int step = 0; step < steps; step++) {
+			workers.run(count, press);
+
+			for (const Meeting &meeting : meetings)
+				meeting.contact->resolve(*meeting.mine, *meeting.theirs, meeting.radius);
+
+			workers.run(count, move);
+		}
 	}
+
+	workers.rest();
 
 	for (const Member &member : members)
 		member.solver->finish(*member.lattice);

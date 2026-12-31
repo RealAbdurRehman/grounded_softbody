@@ -1,5 +1,7 @@
 #include "bindings/sim/softbody_sim.h"
 
+#include "core/common/workers.h"
+
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/godot.hpp>
@@ -15,7 +17,7 @@ static void initialize_softbody(ModuleInitializationLevel p_level) {
 }
 
 static void terminate_softbody(ModuleInitializationLevel p_level) {
-	// Nothing to clean up yet
+	workers.stop();
 }
 
 // Entry point named in softbody.gdextension
