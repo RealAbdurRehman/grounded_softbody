@@ -73,6 +73,7 @@ class SoftBodySim : public RefCounted {
 
 	float get_stability() const;
 	bool has_exploded() const;
+	bool is_asleep() const;
 
 	int pick_node(Vector3 p_from, Vector3 p_direction, float p_radius) const;
 	void grab_node(int p_node, Vector3 p_target, bool p_rip);

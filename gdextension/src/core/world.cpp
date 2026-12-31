@@ -215,7 +215,121 @@ void store(const std::vector<Held> &held, std::vector<Shared> &shared) {
 		crate.moved = hold.body->position - hold.start;
 	}
 }
+
+// Is something disturbing this body
+bool stirred(const Solver &solver) {
+	if (solver.grab.node >= 0)
+		return true;
+
+	return std::any_of(solver.bodies.list.begin(), solver.bodies.list.end(), [&](const Body &body) {
+		const bool loose = body.inv_mass > 0.0f && !solver.asleep;
+		const float limit = loose ? SLEEP_SPEED : 0.0f;
+
+		return !body.fresh || length(body.velocity) > limit || length(body.spin) > limit;
+	});
+}
+
+// Counts how long the body has lain still
+void time_stillness(Solver &solver, const Box &box, double delta) {
+	bool moved = stirred(solver) || box.fastest >= SLEEP_SPEED;
+
+	for (int axis = 0; axis < 3; axis++)
+		moved |= std::fabs(box.low[axis] - solver.rest_low[axis]) > SLEEP_CREEP ||
+		         std::fabs(box.high[axis] - solver.rest_high[axis]) > SLEEP_CREEP;
+
+	if (!moved) {
+		solver.still += delta;
+
+		return;
+	}
+
+	solver.still = 0.0;
+
+	std::copy(box.low, box.low + 3, solver.rest_low);
+	std::copy(box.high, box.high + 3, solver.rest_high);
+}
+
+// Are both bodies near the same object
+bool share_a_body(const Solver &a, const Solver &b) {
+	for (const Body &body : a.bodies.list)
+		for (const Body &other : b.bodies.list)
+			if (body.key == other.key && body.inv_mass > 0.0f && body.fresh && other.fresh)
+				return true;
+
+	return false;
+}
+
+// Close bodies sleep and wake together
+std::vector<size_t> groups_of(const std::vector<Member> &members, const std::vector<Box> &boxes,
+                              float seconds) {
+	std::vector<size_t> group(members.size());
+
+	for (size_t i = 0; i < members.size(); i++) {
+		group[i] = i;
+
+		for (size_t j = 0; j < i; j++) {
+			const Solver &mine = *members[i].solver;
+			const Solver &theirs = *members[j].solver;
+
+			const float radius = std::max(mine.colliders.radius, theirs.colliders.radius);
+			const float gap = radius + NEAR_SLACK + (boxes[i].fastest + boxes[j].fastest) * seconds;
+
+			if (overlap(boxes[i], boxes[j], gap) || share_a_body(mine, theirs))
+				std::replace(group.begin(), group.begin() + i + 1, size_t{group[i]},
+				             size_t{group[j]});
+		}
+	}
+
+	return group;
+}
 } // namespace
+
+void skip_sleeping(std::vector<Member> &members, double delta) {
+	members.erase(std::remove_if(members.begin(), members.end(),
+	                             [](const Member &member) { return member.solver->exploded; }),
+	              members.end());
+
+	std::vector<Box> boxes;
+
+	for (const Member &member : members) {
+		boxes.push_back(box_of(*member.lattice));
+		time_stillness(*member.solver, boxes.back(), delta);
+	}
+
+	const std::vector<size_t> group = groups_of(members, boxes, static_cast<float>(delta));
+
+	for (size_t i = 0; i < members.size(); i++) {
+		Solver &solver = *members[i].solver;
+		const size_t size = std::count(group.begin(), group.end(), group[i]);
+
+		if (solver.asleep && solver.company != size)
+			solver.still = 0.0;
+	}
+
+	for (size_t i = 0; i < members.size(); i++) {
+		Solver &solver = *members[i].solver;
+		bool sleeps = true;
+
+		for (size_t j = 0; j < members.size(); j++)
+			if (group[j] == group[i] && members[j].solver->still < SLEEP_AFTER)
+				sleeps = false;
+
+		if (sleeps && !solver.asleep) {
+			std::fill(members[i].lattice->velocity.begin(), members[i].lattice->velocity.end(),
+			          Vec3{});
+			solver.company = std::count(group.begin(), group.end(), group[i]);
+		}
+
+		solver.asleep = sleeps;
+
+		if (sleeps)
+			solver.bodies.begin(*members[i].lattice, 0.0f);
+	}
+
+	members.erase(std::remove_if(members.begin(), members.end(),
+	                             [](const Member &member) { return member.solver->asleep; }),
+	              members.end());
+}
 
 int advance_together(std::vector<Member> &members, double delta) {
 	members.erase(std::remove_if(members.begin(), members.end(),

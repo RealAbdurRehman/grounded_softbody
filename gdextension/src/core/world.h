@@ -12,3 +12,6 @@ struct Member {
 
 // Steps every body at the same time
 int advance_together(std::vector<Member> &members, double delta);
+
+// Leaves out sleeping bodies
+void skip_sleeping(std::vector<Member> &members, double delta);

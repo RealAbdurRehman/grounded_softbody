@@ -131,6 +131,8 @@ void SoftBodySim::set_beam_length(int p_beam, float p_length) {
 	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
 	ERR_FAIL_COND_MSG(p_length <= 0.0f, "Beam length must be above zero.");
 
+	solver.still = 0.0;
+
 	Beam &beam = lattice.beams[p_beam];
 	beam.rest = p_length;
 	beam.original = p_length;
@@ -188,6 +190,11 @@ void SoftBodySim::advance_together(const TypedArray<SoftBodySim> &p_sims, double
 			sims.push_back(sim);
 		}
 	}
+
+	skip_sleeping(members, p_delta);
+
+	const auto asleep = [](const SoftBodySim *sim) { return sim->solver.asleep; };
+	sims.erase(std::remove_if(sims.begin(), sims.end(), asleep), sims.end());
 
 	if (!workers.can_run_alongside() || std::any_of(members.begin(), members.end(), near_a_crate)) {
 		::advance_together(members, p_delta);

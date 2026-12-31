@@ -9,6 +9,7 @@ const COLOR_FADE_S: float = 0.2
 const FULL_COLOR_FORCE: float = 40000.0
 
 const NODE_COLOR := Color(0.22, 0.23, 0.25)
+const ASLEEP_COLOR := Color(0.36, 0.43, 0.55)
 const REST_COLOR := Color(0.7, 0.66, 0.6)
 
 const SQUASHED_COLOR := Color(0.85, 0.24, 0.14)
@@ -25,6 +26,8 @@ var show_broken: bool = false
 
 var _nodes: MultiMesh
 var _beams: MultiMesh
+
+var _asleep: bool = false
 
 
 func _ready() -> void:
@@ -51,7 +54,15 @@ func _process(delta: float) -> void:
 	if sim == null or sim.has_exploded():
 		return
 
-	_fill(_nodes, sim.get_node_buffer(NODE_RADIUS, NODE_COLOR, GRABBED_COLOR))
+	var asleep: bool = sim.is_asleep()
+	if asleep and _asleep:
+		return
+
+	_asleep = asleep
+
+	var color: Color = ASLEEP_COLOR if asleep else NODE_COLOR
+	_fill(_nodes, sim.get_node_buffer(NODE_RADIUS, color, GRABBED_COLOR))
+
 	_fill(
 		_beams,
 		sim.get_beam_buffer(

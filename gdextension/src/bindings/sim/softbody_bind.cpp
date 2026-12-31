@@ -53,6 +53,7 @@ void SoftBodySim::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("get_stability"), &SoftBodySim::get_stability);
 	ClassDB::bind_method(D_METHOD("has_exploded"), &SoftBodySim::has_exploded);
+	ClassDB::bind_method(D_METHOD("is_asleep"), &SoftBodySim::is_asleep);
 
 	ClassDB::bind_method(D_METHOD("pick_node", "from", "direction", "radius"),
 	                     &SoftBodySim::pick_node);

@@ -31,6 +31,14 @@ struct Solver {
 	double pending = 0.0; // Accumulated time waiting to be simulated
 	bool exploded = false;
 
+	bool asleep = false; // Softbody is skipped until something wakes it
+	double still = 0.0;  // Seconds spent still
+
+	double rest_low[3] = {0.0, 0.0, 0.0}; // Where the body came to rest
+	double rest_high[3] = {0.0, 0.0, 0.0};
+
+	size_t company = 0; // How many bodies the body fell asleep with
+
 	int advance(Lattice &lattice, double delta);
 
 	void start(Lattice &lattice, float seconds);

@@ -12,6 +12,8 @@ var _query := PhysicsShapeQueryParameters3D.new()
 var _near: Array[PhysicsBody3D] = []
 var _fixed: Array[RID] = []
 
+var _asleep: bool = false
+
 
 func _init() -> void:
 	_query.shape = _area
@@ -37,10 +39,18 @@ func gather(sim: SoftBodySim, space: PhysicsDirectSpaceState3D, delta: float) ->
 
 
 func push(sim: SoftBodySim) -> void:
+	var asleep: bool = sim.is_asleep()
+	var lay_down: bool = asleep and not _asleep
+
+	_asleep = asleep
+
 	for body: PhysicsBody3D in _near:
 		var rigid := body as RigidBody3D
 		if rigid == null or rigid.freeze:
 			continue
+
+		if lay_down:
+			rigid.sleeping = true
 
 		var impulse: Vector3 = sim.get_body_impulse(body.get_instance_id())
 		var twist: Vector3 = sim.get_body_twist(body.get_instance_id())

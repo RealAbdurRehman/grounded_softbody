@@ -60,3 +60,7 @@ float SoftBodySim::get_stability() const {
 bool SoftBodySim::has_exploded() const {
 	return stepping ? shown_exploded : solver.exploded;
 }
+
+bool SoftBodySim::is_asleep() const {
+	return solver.asleep;
+}

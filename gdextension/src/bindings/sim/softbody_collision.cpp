@@ -125,6 +125,8 @@ bool SoftBodySim::set_body(int64_t p_id, Transform3D p_transform, Vector3 p_cent
 
 		body = &solver.bodies.list.back();
 		body->key = p_id;
+
+		solver.still = 0.0;
 	}
 
 	const Vector3 centre = p_transform.origin + p_centre;
