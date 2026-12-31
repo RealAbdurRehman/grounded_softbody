@@ -44,8 +44,8 @@ struct SoftGround {
 	bool busy = false;
 
 	void find_nodes(const Lattice &lattice, const std::vector<Colliders::Near> &patches,
-	                float radius); // Groups nodes joined into one body
-	void find_pieces(const Lattice &lattice);
+	                float radius);            // Finds which nodes are in soft ground
+	void find_pieces(const Lattice &lattice); // Groups nodes joined into one body
 	int32_t piece_of(int32_t node);
 
 	void push_skin(Lattice &lattice, float radius);

@@ -33,13 +33,17 @@ void apply_beam_forces(Lattice &lattice, bool can_snap) {
 		if (one_sided)
 			tension = one_way(beam.type, tension);
 
-		const bool squashed = beam.type == BEAM_NORMAL && current < beam.rest;
-		const bool snaps = squashed
-		                       ? beam.rest < beam.original * SQUASH_SNAP_SHARE
-		                       : std::fabs(beam.spring * (current - beam.rest)) > beam.strength;
-		if (snaps && can_snap) {
-			beam.broken = true;
-			continue;
+		const bool crushed = beam.rest < beam.original * SQUASH_SNAP_SHARE;
+		const bool pulled = std::fabs(beam.spring * (current - beam.rest)) > beam.strength;
+
+		if (can_snap && (crushed || pulled)) {
+			const bool squashed = beam.type == BEAM_NORMAL && current < beam.rest;
+
+			if (squashed ? crushed : pulled) {
+				beam.broken = true;
+
+				continue;
+			}
 		}
 
 		if (std::fabs(tension) > std::fabs(beam.peak))
