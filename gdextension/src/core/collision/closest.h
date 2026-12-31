@@ -5,6 +5,9 @@
 
 #include <algorithm>
 
+constexpr float PARALLEL = 0.01f;
+constexpr float SEGMENT_END = 0.001f;
+
 // Closest spot and each corner's share
 inline Vec3 weights_at(Vec3 p, Vec3 a, Vec3 b, Vec3 c, bool &on_face) {
 	on_face = false;
@@ -66,4 +69,42 @@ inline Vec3 weights_at(Vec3 p, Vec3 a, Vec3 b, Vec3 c, bool &on_face) {
 // Triangle thickness
 inline float reach_of(const Triangle &triangle, float radius) {
 	return std::min(radius, 0.5f * triangle.shortest);
+}
+
+inline bool closest_inside(Vec3 a, Vec3 along_a, Vec3 b, Vec3 along_b, float &s, float &t) {
+	const Vec3 offset = a - b;
+
+	const float aa = dot(along_a, along_a);
+	const float ab = dot(along_a, along_b);
+	const float bb = dot(along_b, along_b);
+
+	const float ao = dot(along_a, offset);
+	const float bo = dot(along_b, offset);
+
+	const float det = aa * bb - ab * ab;
+	if (det <= PARALLEL * PARALLEL * aa * bb)
+		return false;
+
+	s = (ab * bo - ao * bb) / det;
+	t = (aa * bo - ab * ao) / det;
+
+	return s > SEGMENT_END && s < 1.0f - SEGMENT_END && t > SEGMENT_END && t < 1.0f - SEGMENT_END;
+}
+
+inline float point_to_line(Vec3 p, Vec3 start, Vec3 along) {
+	const float size = dot(along, along);
+	const float t = size > 0.0f ? std::clamp(dot(p - start, along) / size, 0.0f, 1.0f) : 0.0f;
+
+	return length(p - (start + along * t));
+}
+
+// Shortest distance between two edges
+inline float line_gap(Vec3 a, Vec3 along_a, Vec3 b, Vec3 along_b) {
+	float s = 0.0f;
+	float t = 0.0f;
+	if (closest_inside(a, along_a, b, along_b, s, t))
+		return length(a + along_a * s - (b + along_b * t));
+
+	return std::min({point_to_line(a, b, along_b), point_to_line(a + along_a, b, along_b),
+	                 point_to_line(b, a, along_a), point_to_line(b + along_b, a, along_a)});
 }

@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/classes/shape3d.hpp>
 #include <godot_cpp/core/binder_common.hpp>
+#include <godot_cpp/variant/typed_array.hpp>
 
 using namespace godot;
 
@@ -49,6 +50,7 @@ class SoftBodySim : public RefCounted {
 	AABB get_bounds(double p_ahead) const;
 
 	int advance(double p_delta);
+	static int advance_together(const TypedArray<SoftBodySim> &p_sims, double p_delta);
 
 	Vector3 get_node_position(int p_node) const;
 	Vector3 get_node_velocity(int p_node) const;

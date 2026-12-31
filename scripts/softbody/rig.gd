@@ -1,6 +1,10 @@
 class_name SoftBodyRig
 extends Node3D
 
+static var _rigs: Array[SoftBodyRig] = []
+
+static var _stepped: int = -1
+
 @export var show_broken: bool = false
 
 var _sim: SoftBodySim
@@ -8,6 +12,14 @@ var _sim: SoftBodySim
 var _view := SoftBodyView.new()
 var _grab := SoftBodyGrab.new()
 var _bodies := SoftBodyBodies.new()
+
+
+func _enter_tree() -> void:
+	_rigs.append(self)
+
+
+func _exit_tree() -> void:
+	_rigs.erase(self)
 
 
 func _ready() -> void:
@@ -18,10 +30,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _sim:
-		_bodies.gather(_sim, get_world_3d().direct_space_state, delta)
-		_sim.advance(delta)
-		_bodies.push(_sim)
+	if _stepped == Engine.get_physics_frames():
+		return
+
+	_stepped = Engine.get_physics_frames()
+	_step_all(delta)
 
 
 func simulate(sim: SoftBodySim) -> void:
@@ -31,6 +44,25 @@ func simulate(sim: SoftBodySim) -> void:
 
 	_view.sim = sim
 	_grab.sim = sim
+
+
+func _step_all(delta: float) -> void:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+
+	var rigs: Array[SoftBodyRig] = []
+	var sims: Array[SoftBodySim] = []
+
+	for rig: SoftBodyRig in _rigs:
+		if rig._sim and rig.can_process():
+			rig._bodies.gather(rig._sim, space, delta)
+
+			rigs.append(rig)
+			sims.append(rig._sim)
+
+	SoftBodySim.advance_together(sims, delta)
+
+	for rig: SoftBodyRig in rigs:
+		rig._bodies.push(rig._sim)
 
 
 func _add_colliders(sim: SoftBodySim) -> void:

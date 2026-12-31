@@ -11,6 +11,8 @@ const DRAG_DEPTH_SPEED: float = 0.004
 const MAX_LEAD: float = 0.5
 const MAX_DISTANCE: float = 30.0
 
+static var _grabs: Array[SoftBodyGrab] = []
+
 var sim: SoftBodySim:
 	set(value):
 		sim = value
@@ -25,6 +27,14 @@ var _cursor := Vector2.ZERO
 var _line := SoftBodyGrabLine.new()
 
 var _rip: bool = false
+
+
+func _enter_tree() -> void:
+	_grabs.append(self)
+
+
+func _exit_tree() -> void:
+	_grabs.erase(self)
 
 
 func _ready() -> void:
@@ -93,7 +103,9 @@ func _start(at: Vector2, rip: bool) -> void:
 	var direction: Vector3 = camera.project_ray_normal(at)
 
 	_node = sim.pick_node(from, direction, PICK_RADIUS)
-	if _node < 0:
+	if _node < 0 or _is_behind_another(from, direction):
+		_node = -1
+
 		return
 
 	_rip = rip
@@ -104,6 +116,20 @@ func _start(at: Vector2, rip: bool) -> void:
 	_offset = node - (from + direction * _distance)
 
 	sim.grab_node(_node, _target(), _rip)
+
+
+func _is_behind_another(from: Vector3, direction: Vector3) -> bool:
+	var depth: float = (sim.get_node_position(_node) - from).dot(direction)
+
+	for other: SoftBodyGrab in _grabs:
+		if other == self or other.sim == null:
+			continue
+
+		var node: int = other.sim.pick_node(from, direction, PICK_RADIUS)
+		if node >= 0 and (other.sim.get_node_position(node) - from).dot(direction) < depth:
+			return true
+
+	return false
 
 
 func _stop() -> void:

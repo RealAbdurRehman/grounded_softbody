@@ -19,6 +19,7 @@ extends SoftBodyRig
 @export var height_m: float = 3.0
 
 @export var tilt_deg: float = 20.0
+@export var speed := Vector3.ZERO
 
 @export var self_collision: bool = true
 
@@ -47,7 +48,10 @@ func _drop() -> void:
 				var offset: Vector3 = Vector3(cell * 2 - (nodes - Vector3i.ONE)) * 0.5 * spacing
 
 				var at: Vector3 = centre + offset.rotated(Vector3.BACK, deg_to_rad(tilt_deg))
-				sim.set_node_grip(sim.add_node(at, mass_kg), node_grip)
+				var node: int = sim.add_node(at, mass_kg)
+				sim.set_node_grip(node, node_grip)
+				sim.set_node_velocity(node, speed)
+
 				cells.append(cell)
 
 	for a in cells.size():

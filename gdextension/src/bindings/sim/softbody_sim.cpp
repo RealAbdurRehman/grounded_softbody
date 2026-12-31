@@ -2,6 +2,9 @@
 #include "bindings/common/convert.h"
 
 #include "core/common/constants.h"
+#include "core/world.h"
+
+#include <algorithm>
 
 int SoftBodySim::add_node(Vector3 p_position, float p_mass) {
 	ERR_FAIL_COND_V_MSG(p_mass <= 0.0f, -1, "Node mass must be above zero.");
@@ -87,4 +90,19 @@ void SoftBodySim::set_node_coefs(int p_node, float p_surface, float p_volume) {
 
 int SoftBodySim::advance(double p_delta) {
 	return solver.advance(lattice, p_delta);
+}
+
+int SoftBodySim::advance_together(const TypedArray<SoftBodySim> &p_sims, double p_delta) {
+	std::vector<Member> members;
+
+	for (int i = 0; i < p_sims.size(); i++) {
+		SoftBodySim *sim = Object::cast_to<SoftBodySim>(p_sims[i]);
+		ERR_CONTINUE_MSG(sim == nullptr, "Not a soft body.");
+
+		const auto same = [sim](const Member &member) { return member.solver == &sim->solver; };
+		if (std::none_of(members.begin(), members.end(), same))
+			members.push_back({&sim->solver, &sim->lattice});
+	}
+
+	return ::advance_together(members, p_delta);
 }

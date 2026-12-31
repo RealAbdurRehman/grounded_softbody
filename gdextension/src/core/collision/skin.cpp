@@ -9,7 +9,6 @@
 namespace {
 constexpr float SLACK = 0.05f;
 
-constexpr float PARALLEL = 0.01f;
 constexpr float CONE = 0.01f;
 constexpr float END = 0.001f;
 
@@ -65,26 +64,6 @@ bool crosses(Vec3 from, Vec3 to, Vec3 a, Vec3 b, Vec3 c, float &share) {
 	share = dot(ac, q) * scale;
 
 	return share >= 0.0f && share <= 1.0f;
-}
-
-bool closest_inside(Vec3 a, Vec3 along_a, Vec3 b, Vec3 along_b, float &s, float &t) {
-	const Vec3 offset = a - b;
-
-	const float aa = dot(along_a, along_a);
-	const float ab = dot(along_a, along_b);
-	const float bb = dot(along_b, along_b);
-
-	const float ao = dot(along_a, offset);
-	const float bo = dot(along_b, offset);
-
-	const float det = aa * bb - ab * ab;
-	if (det <= PARALLEL * PARALLEL * aa * bb)
-		return false;
-
-	s = (ab * bo - ao * bb) / det;
-	t = (aa * bo - ab * ao) / det;
-
-	return s > END && s < 1.0f - END && t > END && t < 1.0f - END;
 }
 } // namespace
 
