@@ -21,6 +21,9 @@ extends SoftBodyRig
 
 @export var self_collision: bool = true
 
+@export var part_from: int = 0
+@export var part_strength: float = 5000.0
+
 
 func _ready() -> void:
 	super()
@@ -52,12 +55,22 @@ func _drop() -> void:
 
 				cells.append(cell)
 
+	var long_axis: int = nodes.max_axis_index()
+
 	for a in cells.size():
 		for b in range(a + 1, cells.size()):
 			if (cells[a] - cells[b]).length_squared() <= 3:
 				var beam: int = sim.add_beam(a, b, spring, damp)
-				sim.set_beam_limits(beam, deform, strength, plastic)
+
+				var joint: bool = (
+					part_from > 0
+					and (cells[a][long_axis] < part_from) != (cells[b][long_axis] < part_from)
+				)
+				sim.set_beam_limits(beam, deform, part_strength if joint else strength, plastic)
 				sim.set_beam_damp_cutoff(beam, damp_cutoff_hz)
+
+				if joint:
+					sim.set_beam_break_group(beam, &"end")
 
 	if self_collision:
 		_add_skin(sim)
@@ -70,7 +83,15 @@ func _add_skin(sim: SoftBodySim) -> void:
 		var u: int = (axis + 1) % 3
 		var v: int = (axis + 2) % 3
 
-		for side: int in [0, nodes[axis] - 1]:
+		var sides: Array[int] = [0, nodes[axis] - 1]
+		var cut: bool = (
+			axis == nodes.max_axis_index() and part_from > 1 and part_from < nodes[axis] - 1
+		)
+
+		if cut:
+			sides.append_array([part_from - 1, part_from])
+
+		for side: int in sides:
 			for i: int in nodes[u] - 1:
 				for j: int in nodes[v] - 1:
 					var cell := Vector3i.ZERO
@@ -90,7 +111,7 @@ func _add_skin(sim: SoftBodySim) -> void:
 					var along_u: int = _node_at(cell + step_u)
 					var along_v: int = _node_at(cell + step_v)
 
-					if side == 0:
+					if side == 0 or (cut and side == part_from):
 						sim.add_triangle(corner, opposite, along_u)
 						sim.add_triangle(corner, along_v, opposite)
 					else:

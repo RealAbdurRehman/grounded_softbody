@@ -34,6 +34,9 @@ struct Beam {
 	float damp_blend = 1.0f;
 	float damp_speed = 0.0f;
 
+	// Beam snaps with its group, below 0 only follows
+	int32_t break_group = 0;
+
 	BeamType type = BEAM_NORMAL;
 	bool broken = false;
 };

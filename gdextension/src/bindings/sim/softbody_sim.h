@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/classes/shape3d.hpp>
 #include <godot_cpp/core/binder_common.hpp>
+#include <godot_cpp/templates/hash_map.hpp>
 #include <godot_cpp/variant/typed_array.hpp>
 
 using namespace godot;
@@ -23,6 +24,11 @@ class SoftBodySim : public RefCounted {
 
 	bool stepping = false;
 	float fade_later = 1.0f;
+
+	// Groups by name
+	HashMap<StringName, int32_t> break_ids;
+	HashMap<StringName, PackedInt32Array> node_groups;
+	HashMap<StringName, PackedInt32Array> beam_groups;
 
 	const Lattice &seen() const;
 
@@ -43,6 +49,14 @@ class SoftBodySim : public RefCounted {
 	void set_beam_type(int p_beam, BeamType p_type, float p_reach);
 	void set_beam_length(int p_beam, float p_length);
 	void set_beam_damp_cutoff(int p_beam, float p_hz);
+	void set_beam_break_group(int p_beam, const StringName &p_group,
+	                          bool p_only_follows); // Turns the name into a number
+
+	void add_to_node_group(const StringName &p_group, int p_node); // Named lists for scripts
+	void add_to_beam_group(const StringName &p_group, int p_beam);
+
+	PackedInt32Array get_node_group(const StringName &p_group) const;
+	PackedInt32Array get_beam_group(const StringName &p_group) const;
 
 	void set_node_grip(int p_node, float p_grip);
 	void set_node_coefs(int p_node, float p_surface, float p_volume);

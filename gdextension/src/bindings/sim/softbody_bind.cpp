@@ -16,6 +16,15 @@ void SoftBodySim::_bind_methods() {
 	                     &SoftBodySim::set_beam_length);
 	ClassDB::bind_method(D_METHOD("set_beam_damp_cutoff", "beam", "hz"),
 	                     &SoftBodySim::set_beam_damp_cutoff);
+	ClassDB::bind_method(D_METHOD("set_beam_break_group", "beam", "group", "only_follows"),
+	                     &SoftBodySim::set_beam_break_group, DEFVAL(false));
+
+	ClassDB::bind_method(D_METHOD("add_to_node_group", "group", "node"),
+	                     &SoftBodySim::add_to_node_group);
+	ClassDB::bind_method(D_METHOD("add_to_beam_group", "group", "beam"),
+	                     &SoftBodySim::add_to_beam_group);
+	ClassDB::bind_method(D_METHOD("get_node_group", "group"), &SoftBodySim::get_node_group);
+	ClassDB::bind_method(D_METHOD("get_beam_group", "group"), &SoftBodySim::get_beam_group);
 
 	ClassDB::bind_method(D_METHOD("set_node_grip", "node", "grip"), &SoftBodySim::set_node_grip);
 	ClassDB::bind_method(D_METHOD("set_node_radius", "radius"), &SoftBodySim::set_node_radius);

@@ -151,6 +151,52 @@ void SoftBodySim::set_beam_damp_cutoff(int p_beam, float p_hz) {
 	beam.damp_speed = 0.0f;
 }
 
+void SoftBodySim::set_beam_break_group(int p_beam, const StringName &p_group, bool p_only_follows) {
+	finish_step();
+
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+
+	int32_t id = 0;
+	if (!p_group.is_empty()) {
+		if (!break_ids.has(p_group))
+			break_ids.insert(p_group, break_ids.size() + 1);
+
+		id = break_ids[p_group];
+	}
+
+	lattice.beams[p_beam].break_group = p_only_follows ? -id : id;
+}
+
+void SoftBodySim::add_to_node_group(const StringName &p_group, int p_node) {
+	ERR_FAIL_INDEX(p_node, lattice.position.size());
+	ERR_FAIL_COND_MSG(p_group.is_empty(), "A group needs a name.");
+
+	PackedInt32Array &group = node_groups[p_group];
+	if (!group.has(p_node))
+		group.push_back(p_node);
+}
+
+void SoftBodySim::add_to_beam_group(const StringName &p_group, int p_beam) {
+	ERR_FAIL_INDEX(p_beam, lattice.beams.size());
+	ERR_FAIL_COND_MSG(p_group.is_empty(), "A group needs a name.");
+
+	PackedInt32Array &group = beam_groups[p_group];
+	if (!group.has(p_beam))
+		group.push_back(p_beam);
+}
+
+PackedInt32Array SoftBodySim::get_node_group(const StringName &p_group) const {
+	const PackedInt32Array *group = node_groups.getptr(p_group);
+
+	return group ? *group : PackedInt32Array();
+}
+
+PackedInt32Array SoftBodySim::get_beam_group(const StringName &p_group) const {
+	const PackedInt32Array *group = beam_groups.getptr(p_group);
+
+	return group ? *group : PackedInt32Array();
+}
+
 void SoftBodySim::set_node_grip(int p_node, float p_grip) {
 	finish_step();
 
