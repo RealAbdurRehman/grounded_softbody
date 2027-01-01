@@ -1,4 +1,4 @@
-#include "core/collision/node_contact.h"
+#include "core/collision/body_contact/node_contact.h"
 
 #include "core/collision/closest.h"
 #include "core/collision/contact.h"
@@ -10,6 +10,84 @@
 namespace {
 constexpr float MIN_AREA = MIN_LENGTH * MIN_LENGTH;
 } // namespace
+
+void find_node_pairs(const PatchSide &nodes, const PatchSide &faces, const Search &search,
+                     const std::vector<NodePair> &before, const std::vector<NodePair> &kept,
+                     std::vector<NodePair> &found) {
+	const auto remember = [&](NodePair &fresh, const std::vector<NodePair> &from) {
+		for (const NodePair &was : from)
+			if (was.node == fresh.node && was.triangle == fresh.triangle &&
+			    was.seen >= search.tick - 1) {
+				fresh.seen = was.seen;
+				fresh.side = was.side;
+			}
+	};
+
+	const Vec3 across = nodes.at - faces.at;
+	const Patches::Patch &some = nodes.patch;
+
+	for (int32_t f = faces.patch.faces.first; f < faces.patch.faces.last; f++) {
+		const int32_t id = faces.body.faces[f];
+		const Triangle &triangle = faces.lattice.triangles[id];
+
+		if (is_torn(triangle, faces.lattice.beams))
+			continue;
+
+		const Vec3 p0 = faces.lattice.position[triangle.a];
+		const Vec3 p1 = faces.lattice.position[triangle.b];
+		const Vec3 p2 = faces.lattice.position[triangle.c];
+
+		const float reach = reach_of(triangle, search.radius);
+		const float gap = reach + search.margin;
+		const Vec3 wide = {gap, gap, gap};
+
+		const Vec3 start = lowest_of(p0, lowest_of(p1, p2)) - wide;
+		const Vec3 end = highest_of(p0, highest_of(p1, p2)) + wide;
+
+		if (!some.now.overlaps({start + faces.at, end + faces.at}, 0.0f))
+			continue;
+
+		Vec3 face;
+		bool faced = false;
+
+		for (int32_t k = some.tested.first; k < some.tested.last; k++) {
+			const int32_t node = nodes.body.tested[k];
+
+			if (search.own && (node == triangle.a || node == triangle.b || node == triangle.c))
+				continue;
+
+			const Vec3 p = nodes.lattice.position[node] + across;
+			if (p.x < start.x || p.y < start.y || p.z < start.z || p.x > end.x || p.y > end.y ||
+			    p.z > end.z)
+				continue;
+
+			if (!faced) {
+				face = cross(p1 - p0, p2 - p0);
+
+				const float area = length(face);
+				face = area > MIN_AREA ? face * (1.0f / area) : Vec3{};
+				faced = true;
+			}
+
+			if (std::fabs(dot(p - p0, face)) >= gap)
+				continue;
+
+			bool on_face = false;
+			const Vec3 w = weights_at(p, p0, p1, p2, on_face);
+
+			const float distance = length(p - (p0 * w.x + p1 * w.y + p2 * w.z));
+			if (distance >= gap)
+				continue;
+
+			NodePair fresh = {node, id, search.travel + (distance - reach), 0, 0.0f};
+
+			remember(fresh, before);
+			remember(fresh, kept);
+
+			found.push_back(fresh);
+		}
+	}
+}
 
 bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float radius,
                float moving, int32_t tick) {

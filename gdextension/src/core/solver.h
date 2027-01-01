@@ -1,9 +1,10 @@
 #pragma once
 
 #include "core/collision/bodies.h"
-#include "core/collision/body_contact.h"
 #include "core/collision/colliders.h"
 #include "core/collision/skin.h"
+
+#include "core/collision/body_contact/body_contact.h"
 
 #include "core/ground/soft_ground.h"
 

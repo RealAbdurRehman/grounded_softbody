@@ -9,7 +9,9 @@ env.VariantDir(build_dir, "src", duplicate=False)
 
 library = env.SharedLibrary(
     "bin/libsoftbody{}{}".format(env["suffix"], env["SHLIBSUFFIX"]),
-    source=Glob(build_dir + "/*/*.cpp") + Glob(build_dir + "/*/*/*.cpp"),
+    source=Glob(build_dir + "/*/*.cpp")
+    + Glob(build_dir + "/*/*/*.cpp")
+    + Glob(build_dir + "/*/*/*/*.cpp"),
 )
 
 Default(library)
