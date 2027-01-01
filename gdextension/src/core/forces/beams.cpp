@@ -12,12 +12,10 @@ constexpr size_t SPLIT_BEAMS = 1000; // Smaller bodies aren't worth splitting
 constexpr int PARTS = 12;
 
 constexpr float SLACK_DAMPING = 0.1f;
-constexpr int OUTER_BEAMS = 2; // Beams an outside node never loses
 
 // A beam pulled past its strength
 struct Overload {
 	size_t beam;
-	Vec3 pull;
 
 	bool snapped = false; // A support that already snapped
 };
@@ -46,7 +44,7 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 		    current > beam.rest * (1.0f + beam.reach)) {
 			beam.broken = true;
 			if (beam.break_group > 0)
-				overloads.push_back({i, {}, true});
+				overloads.push_back({i, true});
 
 			continue;
 		}
@@ -65,9 +63,9 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 			if (!slack)
 				tension = apply_yield(beam, current, tension);
 
-			if (can_snap && std::fabs(tension) > beam.strength) {
+			if (can_snap && (std::fabs(tension) > beam.strength || is_torn_apart(beam))) {
 				beam.peak = tension;
-				overloads.push_back({i, normal * tension});
+				overloads.push_back({i});
 
 				continue;
 			}
@@ -122,21 +120,6 @@ void add_pulls(Lattice &lattice, size_t node) {
 	lattice.force[node] = force;
 }
 
-// Is a node down to its last beams
-bool must_hold(const Lattice &lattice, int32_t node) {
-	if (!lattice.skinned[node])
-		return false;
-
-	int left = 0;
-	for (int32_t i = lattice.first_end[node]; i < lattice.first_end[node + 1]; i++) {
-		const Beam &beam = lattice.beams[lattice.ends[i] / 2];
-
-		left += !beam.broken && beam.type == BEAM_NORMAL;
-	}
-
-	return left <= OUTER_BEAMS;
-}
-
 // Breaks every beam in a group
 void snap_group(Lattice &lattice, int32_t group) {
 	for (Beam &beam : lattice.beams)
@@ -146,27 +129,12 @@ void snap_group(Lattice &lattice, int32_t group) {
 
 // Breaks beams one at a time, in order
 void break_overloads(Lattice &lattice, const std::vector<Overload> &overloads) {
-	if (overloads.empty())
-		return;
-
-	list_ends(lattice);
-
 	for (const Overload &overload : overloads) {
 		Beam &beam = lattice.beams[overload.beam];
 
-		// Hold it or break it
 		if (!overload.snapped) {
 			if (beam.broken)
 				continue;
-
-			if (must_hold(lattice, beam.a) || must_hold(lattice, beam.b)) {
-				beam.strength = 2.0f * std::min(beam.squash_limit, beam.stretch_limit);
-
-				lattice.force[beam.a] = lattice.force[beam.a] + overload.pull;
-				lattice.force[beam.b] = lattice.force[beam.b] - overload.pull;
-
-				continue;
-			}
 
 			beam.broken = true;
 		}

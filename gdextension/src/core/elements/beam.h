@@ -24,6 +24,8 @@ struct Beam {
 
 	float original = 0.0f; // Original length
 
+	float deform = INFINITY;
+
 	float squash_limit = INFINITY;  // Push that bends beam
 	float stretch_limit = INFINITY; // Pull that bends beam
 	float strength = INFINITY;      // Force that snaps beam

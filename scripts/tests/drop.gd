@@ -8,7 +8,7 @@ extends SoftBodyRig
 @export var damp: float = 150.0
 @export var damp_cutoff_hz: float = 0.0
 
-@export var deform: float = 1800.0
+@export var deform: float = 1200.0
 @export var strength: float = 50000.0
 @export var plastic: float = 0.0
 
