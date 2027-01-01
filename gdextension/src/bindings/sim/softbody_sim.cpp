@@ -108,8 +108,10 @@ void SoftBodySim::set_beam_limits(int p_beam, float p_deform, float p_strength, 
 	ERR_FAIL_COND_MSG(p_plastic < 0.0f || p_plastic > 1.0f, "Plastic must be from 0 to 1.");
 
 	Beam &beam = lattice.beams[p_beam];
-	beam.deform = p_deform;
+	beam.squash_limit = p_deform;
+	beam.stretch_limit = p_deform;
 	beam.strength = p_strength;
+
 	beam.plastic = p_plastic;
 }
 

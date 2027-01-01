@@ -57,8 +57,8 @@ PackedFloat32Array beam_buffer(const Lattice &lattice, float radius, float full_
 		const float strain = std::fabs(beam.rest / beam.original - 1.0f);
 		const Color base = plain.lerp(bent, std::min(strain / FULL_BENT_SHARE, 1.0f));
 
-		const float share =
-		    std::min(std::fabs(beam.peak) / std::min(full_force, beam.deform), 1.0f);
+		const float limit = beam.peak < 0.0f ? beam.squash_limit : beam.stretch_limit;
+		const float share = std::min(std::fabs(beam.peak) / std::min(full_force, limit), 1.0f);
 		Color color = base.lerp(beam.peak < 0.0f ? squashed : stretched, share * share);
 
 		float thickness = radius;

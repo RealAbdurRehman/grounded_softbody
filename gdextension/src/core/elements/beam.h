@@ -22,11 +22,13 @@ struct Beam {
 
 	float peak = 0.0f; // Strongest recent force
 
-	float original = 0.0f;     // Original length
-	float deform = INFINITY;   // Force that bends beam
-	float strength = INFINITY; // Force that snaps beam
+	float original = 0.0f; // Original length
 
-	float plastic = 1.0f;   // Share of a bend that stays
+	float squash_limit = INFINITY;  // Push that bends beam
+	float stretch_limit = INFINITY; // Pull that bends beam
+	float strength = INFINITY;      // Force that snaps beam
+
+	float plastic = 0.0f;   // 0 keeps resisting, 1 gives way
 	float reach = INFINITY; // Support beams snap past this stretch
 
 	float damp_blend = 1.0f;

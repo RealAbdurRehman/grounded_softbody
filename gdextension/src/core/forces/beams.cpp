@@ -39,19 +39,15 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap, const Give
 		const Vec3 normal = axis * (1.0f / current);
 		const float rate = dot(lattice.velocity[beam.b] - lattice.velocity[beam.a], normal);
 
-		apply_yield(beam, current);
-
 		float tension = beam.spring * (current - beam.rest) + beam.damp * damping_speed(beam, rate);
 		if (one_sided)
 			tension = one_way(beam.type, tension);
 
-		const bool crushed = beam.rest < beam.original * SQUASH_SNAP_SHARE;
-		const bool pulled = std::fabs(beam.spring * (current - beam.rest)) > beam.strength;
+		// Past a limit the beam bends or breaks
+		if (std::fabs(tension) > std::min({beam.squash_limit, beam.stretch_limit, beam.strength})) {
+			tension = apply_yield(beam, current, tension);
 
-		if (can_snap && (crushed || pulled)) {
-			const bool squashed = beam.type == BEAM_NORMAL && current < beam.rest;
-
-			if (squashed ? crushed : pulled) {
+			if (can_snap && std::fabs(tension) > beam.strength) {
 				beam.broken = true;
 
 				continue;
