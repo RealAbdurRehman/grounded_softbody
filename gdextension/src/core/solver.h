@@ -3,7 +3,6 @@
 #include "core/collision/bodies.h"
 #include "core/collision/body_contact.h"
 #include "core/collision/colliders.h"
-#include "core/collision/node_contact.h"
 #include "core/collision/skin.h"
 
 #include "core/ground/soft_ground.h"
@@ -18,7 +17,7 @@
 struct Solver {
 	Colliders colliders;
 	Bodies bodies;
-	NodeContact self_contact;
+	BodyContact self_contact;
 	Skin skin;
 
 	SoftGround soft_ground;

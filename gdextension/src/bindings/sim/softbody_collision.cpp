@@ -7,12 +7,12 @@
 #include <godot_cpp/classes/cylinder_shape3d.hpp>
 #include <godot_cpp/classes/sphere_shape3d.hpp>
 
-void SoftBodySim::set_node_radius(float p_radius) {
+void SoftBodySim::set_thickness(float p_thickness) {
 	finish_step();
 
-	ERR_FAIL_COND_MSG(p_radius < 0.0f, "Node radius can't be below zero.");
+	ERR_FAIL_COND_MSG(p_thickness < 0.0f, "Thickness can't be below zero.");
 
-	solver.colliders.radius = p_radius;
+	solver.colliders.radius = p_thickness;
 }
 
 namespace {

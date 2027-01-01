@@ -60,7 +60,7 @@ class SoftBodySim : public RefCounted {
 
 	void set_node_grip(int p_node, float p_grip);
 	void set_node_coefs(int p_node, float p_surface, float p_volume);
-	void set_node_radius(float p_radius);
+	void set_thickness(float p_thickness);
 
 	void set_node_fixed(int p_node, bool p_fixed);
 	void set_node_ignores_ground(int p_node, bool p_ignores);

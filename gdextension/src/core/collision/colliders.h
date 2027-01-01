@@ -7,7 +7,7 @@
 
 struct Colliders {
 	std::vector<Shape> shapes;
-	float radius = 0.0f;
+	float radius = 0.0f; // Body thickness
 
 	void gather(const Lattice &lattice, float seconds);
 	bool collide(Vec3 &v, Vec3 position, float scale) const;
