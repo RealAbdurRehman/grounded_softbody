@@ -15,6 +15,12 @@ constexpr float ARM_SETTLE = 1.0f;
 } // namespace
 
 void Grab::hold(Lattice &lattice, int index, double x, double y, double z, bool rip) {
+	if (lattice.fixed[index]) {
+		release();
+
+		return;
+	}
+
 	if (rip) {
 		if (index != node) {
 			float mass = 0.0f;

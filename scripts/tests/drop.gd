@@ -24,6 +24,9 @@ extends SoftBodyRig
 @export var part_from: int = 0
 @export var part_strength: float = 5000.0
 
+@export var fixed_layers: int = 0
+@export var no_ground_layers: int = 0
+
 
 func _ready() -> void:
 	super()
@@ -52,6 +55,10 @@ func _drop() -> void:
 				var node: int = sim.add_node(at, mass_kg)
 				sim.set_node_grip(node, node_grip)
 				sim.set_node_velocity(node, speed)
+
+				var layer: int = cell[nodes.max_axis_index()]
+				sim.set_node_fixed(node, layer < fixed_layers)
+				sim.set_node_ignores_ground(node, layer < no_ground_layers)
 
 				cells.append(cell)
 

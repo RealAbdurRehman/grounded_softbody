@@ -26,7 +26,7 @@ float beam_stability(const Lattice &lattice) {
 
 	float worst = 0.0f;
 	for (size_t i = 0; i < count; i++) {
-		const float load = (spring[i] * DT * DT + 2.0f * damp[i] * DT) * lattice.inv_mass[i] * 0.5f;
+		const float load = (spring[i] * DT * DT + 2.0f * damp[i] * DT) * lattice.give(i) * 0.5f;
 		worst = std::max(worst, load);
 	}
 

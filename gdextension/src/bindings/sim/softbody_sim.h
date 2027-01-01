@@ -62,6 +62,9 @@ class SoftBodySim : public RefCounted {
 	void set_node_coefs(int p_node, float p_surface, float p_volume);
 	void set_node_radius(float p_radius);
 
+	void set_node_fixed(int p_node, bool p_fixed);
+	void set_node_ignores_ground(int p_node, bool p_ignores);
+
 	void add_collider(const Ref<Shape3D> &p_shape, Transform3D p_transform, Vector4 p_grip);
 	void add_soft_ground(const Ref<Shape3D> &p_shape, Transform3D p_transform, Vector4 p_grip,
 	                     Vector4 p_fluid, Vector2 p_bed);

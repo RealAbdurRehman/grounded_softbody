@@ -109,6 +109,10 @@ void Skin::add(const Lattice &lattice, const Shape &shape, Body *body, Vec3 cent
 	for (size_t i = 0; i < lattice.triangles.size(); i++) {
 		const Triangle &triangle = lattice.triangles[i];
 
+		if (!body && lattice.through_ground[triangle.a] && lattice.through_ground[triangle.b] &&
+		    lattice.through_ground[triangle.c])
+			continue;
+
 		const Vec3 a = lattice.position[triangle.a];
 		const Vec3 b = lattice.position[triangle.b];
 		const Vec3 c = lattice.position[triangle.c];
@@ -132,10 +136,15 @@ void Skin::add(const Lattice &lattice, const Shape &shape, Body *body, Vec3 cent
 		const int32_t ends[3][2] = {
 		    {triangle.a, triangle.b}, {triangle.b, triangle.c}, {triangle.c, triangle.a}};
 
-		for (int side = 0; side < 3; side++)
+		for (int side = 0; side < 3; side++) {
+			if (!body && lattice.through_ground[ends[side][0]] &&
+			    lattice.through_ground[ends[side][1]])
+				continue;
+
 			other.sides.push_back({std::min(ends[side][0], ends[side][1]),
 			                       std::max(ends[side][0], ends[side][1]), triangle.edges[side],
 			                       triangle.shortest});
+		}
 	}
 
 	if (other.triangles.empty() || !rim_near(shape, turn, middle, low, high))
@@ -387,13 +396,19 @@ void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, fl
 	float share = 0.0f;
 	float rough = 0.0f;
 
+	const bool wall =
+	    lattice.fixed[spot.node[0]] && lattice.fixed[spot.node[1]] && lattice.fixed[spot.node[2]];
+
 	for (int i = 0; i < 3; i++) {
 		point = point + lattice.position[spot.node[i]] * spot.share[i];
 		skin = skin + lattice.velocity[spot.node[i]] * spot.share[i];
 
-		share += spot.share[i] * spot.share[i] * lattice.inv_mass[spot.node[i]];
+		share += spot.share[i] * spot.share[i] * (wall ? 0.0f : lattice.inv_mass[spot.node[i]]);
 		rough += spot.share[i] * lattice.grip[spot.node[i]];
 	}
+
+	if (share <= 0.0f && (!body || body->inv_mass <= 0.0f))
+		return;
 
 	const Vec3 arm = body ? point - body->position : Vec3{};
 	const Vec3 speed = body ? body->velocity + cross(body->spin, arm) : Vec3{};
@@ -415,8 +430,8 @@ void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, fl
 
 	for (int i = 0; i < 3; i++) {
 		const int32_t node = spot.node[i];
-		lattice.velocity[node] =
-		    lattice.velocity[node] - impulse * (spot.share[i] * lattice.inv_mass[node]);
+		lattice.velocity[node] = lattice.velocity[node] -
+		                         impulse * (spot.share[i] * (wall ? 0.0f : lattice.inv_mass[node]));
 	}
 
 	if (!body)

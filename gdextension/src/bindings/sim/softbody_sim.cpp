@@ -216,6 +216,27 @@ void SoftBodySim::set_node_coefs(int p_node, float p_surface, float p_volume) {
 	lattice.volume[p_node] = p_volume;
 }
 
+void SoftBodySim::set_node_fixed(int p_node, bool p_fixed) {
+	finish_step();
+
+	ERR_FAIL_INDEX(p_node, lattice.position.size());
+
+	solver.still = 0.0;
+
+	lattice.fixed[p_node] = p_fixed;
+}
+
+void SoftBodySim::set_node_ignores_ground(int p_node, bool p_ignores) {
+	finish_step();
+
+	ERR_FAIL_INDEX(p_node, lattice.position.size());
+
+	solver.still = 0.0;
+
+	lattice.no_ground[p_node] = p_ignores;
+	lattice.piece_of.clear();
+}
+
 int SoftBodySim::advance(double p_delta) {
 	finish_step();
 

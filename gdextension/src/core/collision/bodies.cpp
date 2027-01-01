@@ -90,6 +90,9 @@ void Bodies::accelerate() {
 
 void Bodies::push(Vec3 &v, Vec3 position, float inv_mass, float radius, float scale) {
 	for (Body &body : list) {
+		if (inv_mass <= 0.0f && body.inv_mass <= 0.0f)
+			continue;
+
 		const Vec3 arm = position - body.position;
 		const Vec3 closing = v - body.velocity - cross(body.spin, arm);
 		const Vec3 ahead = arm + closing * DT;

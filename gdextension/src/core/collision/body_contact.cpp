@@ -288,14 +288,19 @@ bool BodyContact::touch(Lattice &mine, Lattice &theirs, Vec3 shift, Cross &pair)
 	if (!(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
 		return false;
 
-	const float a_m = mine.inv_mass[a];
-	const float b_m = mine.inv_mass[b];
+	const bool my_wall = mine.fixed[a] && mine.fixed[b];
+	const bool their_wall = theirs.fixed[c] && theirs.fixed[d];
 
-	const float c_m = theirs.inv_mass[c];
-	const float d_m = theirs.inv_mass[d];
+	const float a_m = my_wall ? 0.0f : mine.inv_mass[a];
+	const float b_m = my_wall ? 0.0f : mine.inv_mass[b];
+
+	const float c_m = their_wall ? 0.0f : theirs.inv_mass[c];
+	const float d_m = their_wall ? 0.0f : theirs.inv_mass[d];
 
 	const float give =
 	    (1.0f - s) * (1.0f - s) * a_m + s * s * b_m + (1.0f - t) * (1.0f - t) * c_m + t * t * d_m;
+	if (give <= 0.0f)
+		return false;
 
 	const float rough = 0.5f * (mine.grip[a] * (1.0f - s) + mine.grip[b] * s +
 	                            theirs.grip[c] * (1.0f - t) + theirs.grip[d] * t);

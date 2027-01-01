@@ -501,13 +501,17 @@ bool NodeContact::touch(Pair &pair, float radius, float moving) const {
 	if (!(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
 		return false;
 
-	const float node_m = from->inv_mass[pair.node];
+	const float node_m = from->give(pair.node);
 
-	const float a_m = onto->inv_mass[triangle.a];
-	const float b_m = onto->inv_mass[triangle.b];
-	const float c_m = onto->inv_mass[triangle.c];
+	const bool wall = onto->fixed[triangle.a] && onto->fixed[triangle.b] && onto->fixed[triangle.c];
+
+	const float a_m = wall ? 0.0f : onto->inv_mass[triangle.a];
+	const float b_m = wall ? 0.0f : onto->inv_mass[triangle.b];
+	const float c_m = wall ? 0.0f : onto->inv_mass[triangle.c];
 
 	const float give = node_m + w.x * w.x * a_m + w.y * w.y * b_m + w.z * w.z * c_m;
+	if (give <= 0.0f)
+		return false;
 
 	Vec3 after = relative;
 	contact(after, normal, depth, Grip{}.scaled(from->grip[pair.node]), BODY_PUSH_SPEED);

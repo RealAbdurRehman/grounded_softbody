@@ -26,6 +26,10 @@ int Lattice::add_node(double x, double y, double z, float mass) {
 	surface.push_back(1.0f);
 	volume.push_back(1.0f);
 
+	fixed.push_back(0);
+	no_ground.push_back(0);
+	through_ground.push_back(0);
+
 	return static_cast<int>(position.size()) - 1;
 }
 
@@ -122,6 +126,15 @@ void Lattice::find_pieces() {
 	piece_nodes.resize(count);
 	for (int32_t i = 0; i < count; i++)
 		piece_nodes[next[piece_of[i]]++] = i;
+
+	// A broken off part of only these lands again
+	std::vector<uint8_t> grounded(total, 0);
+	for (int32_t i = 0; i < count; i++)
+		if (!no_ground[i])
+			grounded[piece_of[i]] = 1;
+
+	for (int32_t i = 0; i < count; i++)
+		through_ground[i] = no_ground[i] && grounded[piece_of[i]];
 }
 
 Solid Lattice::solid_of(const int32_t *nodes, int count) const {

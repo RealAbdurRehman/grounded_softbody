@@ -46,6 +46,13 @@ void measure_pieces(Lattice &lattice) {
 void accelerate(Lattice &lattice) {
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
+		if (lattice.fixed[i]) {
+			lattice.velocity[i] = {};
+			lattice.force[i] = {};
+
+			continue;
+		}
+
 		Vec3 v = lattice.velocity[i] + lattice.force[i] * (DT * lattice.inv_mass[i]);
 		v.y -= GRAVITY * DT;
 
@@ -60,13 +67,19 @@ void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
 		Piece &piece = lattice.pieces[lattice.piece_of[i]];
 		const float own = lattice.grip[i];
 
-		Vec3 v = lattice.velocity[i];
-		bodies.push(v, lattice.position[i], lattice.inv_mass[i], colliders.radius, own);
+		Vec3 v = lattice.fixed[i] ? Vec3{} : lattice.velocity[i];
+		bodies.push(v, lattice.position[i], lattice.give(i), colliders.radius, own);
+
+		if (lattice.fixed[i]) {
+			lattice.velocity[i] = {};
+
+			continue;
+		}
 
 		const float falling = v.y;
 
 		bool held = false;
-		if (colliders.busy()) {
+		if (colliders.busy() && !lattice.through_ground[i]) {
 			Vec3 hit = v;
 			held = colliders.collide(hit, lattice.position[i], own);
 

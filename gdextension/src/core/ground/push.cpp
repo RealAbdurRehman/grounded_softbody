@@ -47,6 +47,10 @@ void SoftGround::find_nodes(const Lattice &lattice, const std::vector<Colliders:
 		const Vec3 p = lattice.position[i];
 
 		for (const Colliders::Near &patch : patches) {
+			// Water still counts, mud and sand don't
+			if (lattice.through_ground[i] && !patch.shape->soft.liquid())
+				continue;
+
 			const float depth = under(patch, p);
 
 			if (depth + radius > 0.0f && depth - radius < 2.0f * patch.shape->half.y &&
@@ -152,6 +156,9 @@ void SoftGround::push_skin(Lattice &lattice, float radius) {
 		const float share[3] = {sunk.area.x, sunk.area.y, sunk.area.z};
 
 		for (int i = 0; i < 3; i++) {
+			if (!soft.liquid() && lattice.through_ground[ids[i]])
+				continue;
+
 			Node &node = nodes[ids[i]];
 			if (!node.patch)
 				node.patch = patch;

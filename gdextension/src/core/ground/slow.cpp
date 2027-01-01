@@ -28,7 +28,7 @@ void SoftGround::drag_skin(const Lattice &lattice) {
 		const Wetted &skin = wetted[t];
 
 		const float share = total(skin.sunk);
-		if (share <= 0.0f)
+		if (share <= 0.0f || !nodes[triangle.a].patch)
 			continue;
 
 		const Soft &soft = nodes[triangle.a].patch->shape->soft;

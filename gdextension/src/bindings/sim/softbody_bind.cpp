@@ -31,6 +31,11 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_node_coefs", "node", "surface", "volume"),
 	                     &SoftBodySim::set_node_coefs);
 
+	ClassDB::bind_method(D_METHOD("set_node_fixed", "node", "fixed"), &SoftBodySim::set_node_fixed,
+	                     DEFVAL(true));
+	ClassDB::bind_method(D_METHOD("set_node_ignores_ground", "node", "ignores"),
+	                     &SoftBodySim::set_node_ignores_ground, DEFVAL(true));
+
 	ClassDB::bind_method(D_METHOD("add_collider", "shape", "transform", "grip"),
 	                     &SoftBodySim::add_collider);
 	ClassDB::bind_method(D_METHOD("add_soft_ground", "shape", "transform", "grip", "fluid", "bed"),

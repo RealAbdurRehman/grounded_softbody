@@ -50,6 +50,10 @@ struct Lattice {
 	std::vector<float> surface; // Scales each node's drag
 	std::vector<float> volume;  // Scales how much each node floats
 
+	std::vector<uint8_t> fixed;          // Held in place
+	std::vector<uint8_t> no_ground;      // Asked to ignore the ground
+	std::vector<uint8_t> through_ground; // Ignoring ground right now
+
 	std::vector<Beam> beams;
 	std::vector<Triangle> triangles;
 
@@ -76,4 +80,9 @@ struct Lattice {
 
 	Vec3 to_local(double x, double y, double z) const;
 	void recentre(); // Keeps floats precise
+
+	// How much a push moves a node
+	float give(size_t node) const {
+		return fixed[node] ? 0.0f : inv_mass[node];
+	}
 };
