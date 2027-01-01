@@ -16,6 +16,7 @@ constexpr float BODY_RECOVER = 0.1f;    // Fix 10% of overlap per step
 constexpr float ROLLING = 0.05f;   // Rolling resistance
 constexpr float ROLL_SPEED = 1.0f; // Faster nodes are sliding
 constexpr float FADE_SPEED = 0.1f; // Resistance weakens below this speed
+constexpr int ROLL_STEPS = 8;      // Steps between measuring pieces
 
 constexpr float SLEEP_SPEED = 0.1f;  // Nodes slower than this are still
 constexpr float SLEEP_CREEP = 0.02f; // Creeping further than this isn't still

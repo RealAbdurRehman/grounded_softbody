@@ -6,6 +6,37 @@
 
 #include <vector>
 
+// Nodes moving as one object
+struct Solid {
+	float mass = 0.0f;
+
+	Vec3 centre;
+	Vec3 drift;
+	Vec3 spin;
+
+	Vec3 turn_x;
+	Vec3 turn_y;
+	Vec3 turn_z;
+
+	float turning = 0.0f;
+	float moving = 0.0f;
+};
+
+// Nodes still joined by beams
+struct Piece {
+	int32_t first = 0;
+	int32_t size = 0;
+
+	float mass = 0.0f;
+	float push = 0.0f;
+
+	float brake = 0.0f;
+
+	Vec3 centre;
+	Vec3 slide;
+	Vec3 spin;
+};
+
 // Points with masses connected by beams
 struct Lattice {
 	std::vector<Vec3> position; // Offset from origin
@@ -27,13 +58,21 @@ struct Lattice {
 	std::vector<int32_t> first_end;
 	std::vector<int32_t> ends;
 
-	float floor_push = 0.0f;
+	std::vector<Piece> pieces;
+	std::vector<int32_t> piece_of;
+	std::vector<int32_t> piece_nodes;
+
+	size_t seen_changes = 0; // Beams added or broken so far
+	int unmeasured = 0;      // Steps since pieces were measured
 
 	double origin[3] = {0.0, 0.0, 0.0};
 
 	int add_node(double x, double y, double z, float mass); // Returns node index
 	int add_beam(int a, int b, float spring, float damp);   // Returns beam index
 	int add_triangle(int a, int b, int c);
+
+	void find_pieces();                                    // Finds which nodes are still joined
+	Solid solid_of(const int32_t *nodes, int count) const; // Weight and motion of some nodes
 
 	Vec3 to_local(double x, double y, double z) const;
 	void recentre(); // Keeps floats precise

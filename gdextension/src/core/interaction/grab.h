@@ -18,7 +18,7 @@ struct Grab {
 	std::vector<int32_t> piece;
 	Vec3 arm;
 
-	void hold(const Lattice &lattice, int index, double x, double y, double z, bool rip);
+	void hold(Lattice &lattice, int index, double x, double y, double z, bool rip);
 	void release();
 
 	void apply(Lattice &lattice, const Colliders &colliders);

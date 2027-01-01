@@ -4,7 +4,6 @@
 #include "core/common/constants.h"
 
 #include <algorithm>
-#include <numeric>
 
 namespace {
 constexpr float GRAB_RATE = 18.85f; // Pull speed
@@ -13,56 +12,9 @@ constexpr float CARRY_MAX_G = 4.0f;
 
 constexpr float SWING_DAMP = 1.0f;
 constexpr float ARM_SETTLE = 1.0f;
-constexpr float SMALL_SIZE = 0.02f;
-
-struct Weight {
-	float mass = 0.0f;
-
-	Vec3 centre;
-	Vec3 drift;
-};
-
-Weight weigh(const Lattice &lattice, const std::vector<int32_t> &piece) {
-	Weight sum;
-	for (const int32_t i : piece) {
-		const float own = 1.0f / lattice.inv_mass[i];
-
-		sum.mass += own;
-		sum.centre = sum.centre + lattice.position[i] * own;
-		sum.drift = sum.drift + lattice.velocity[i] * own;
-	}
-
-	sum.centre = sum.centre * (1.0f / sum.mass);
-	sum.drift = sum.drift * (1.0f / sum.mass);
-
-	return sum;
-}
-
-std::vector<int32_t> joined(const Lattice &lattice, int start) {
-	std::vector<int32_t> root(lattice.position.size());
-	std::iota(root.begin(), root.end(), 0);
-
-	const auto find = [&](int32_t i) {
-		while (root[i] != i)
-			i = root[i] = root[root[i]];
-
-		return i;
-	};
-
-	for (const Beam &beam : lattice.beams)
-		if (!beam.broken)
-			root[find(beam.a)] = find(beam.b);
-
-	std::vector<int32_t> piece;
-	for (int32_t i = 0; i < static_cast<int32_t>(root.size()); i++)
-		if (find(i) == find(start))
-			piece.push_back(i);
-
-	return piece;
-}
 } // namespace
 
-void Grab::hold(const Lattice &lattice, int index, double x, double y, double z, bool rip) {
+void Grab::hold(Lattice &lattice, int index, double x, double y, double z, bool rip) {
 	if (rip) {
 		if (index != node) {
 			float mass = 0.0f;
@@ -75,14 +27,18 @@ void Grab::hold(const Lattice &lattice, int index, double x, double y, double z,
 			limit = mass * GRAVITY * GRAB_MAX_G;
 		}
 	} else if (index != node) {
-		piece = joined(lattice, index);
+		lattice.find_pieces();
 
-		const Weight weight = weigh(lattice, piece);
-		spring = weight.mass * GRAB_RATE * GRAB_RATE;
-		damp = 2.0f * weight.mass * GRAB_RATE;
-		limit = weight.mass * GRAVITY * CARRY_MAX_G;
+		const Piece &own = lattice.pieces[lattice.piece_of[index]];
 
-		arm = lattice.position[index] - weight.centre;
+		const auto first = lattice.piece_nodes.begin() + own.first;
+		piece.assign(first, first + own.size);
+
+		spring = own.mass * GRAB_RATE * GRAB_RATE;
+		damp = 2.0f * own.mass * GRAB_RATE;
+		limit = own.mass * GRAVITY * CARRY_MAX_G;
+
+		arm = lattice.position[index] - lattice.solid_of(piece.data(), own.size).centre;
 	}
 
 	node = index;
@@ -125,33 +81,13 @@ void Grab::apply(Lattice &lattice, const Colliders &colliders) {
 }
 
 void Grab::carry(Lattice &lattice, Vec3 goal) {
-	const Weight weight = weigh(lattice, piece);
-
-	const float least = weight.mass * SMALL_SIZE * SMALL_SIZE;
-	Axes heft = {{least, 0.0f, 0.0f}, {0.0f, least, 0.0f}, {0.0f, 0.0f, least}};
-
-	Vec3 swing;
-	for (const int32_t i : piece) {
-		const float own = 1.0f / lattice.inv_mass[i];
-
-		const Vec3 out = lattice.position[i] - weight.centre;
-		const float far = dot(out, out);
-
-		heft.x = heft.x + (Vec3{far, 0.0f, 0.0f} - out * out.x) * own;
-		heft.y = heft.y + (Vec3{0.0f, far, 0.0f} - out * out.y) * own;
-		heft.z = heft.z + (Vec3{0.0f, 0.0f, far} - out * out.z) * own;
-
-		swing = swing + cross(out, lattice.velocity[i] - weight.drift) * own;
-	}
-
-	const float flip = 1.0f / dot(heft.x, cross(heft.y, heft.z));
+	const Solid solid = lattice.solid_of(piece.data(), static_cast<int>(piece.size()));
 
 	Body whole;
-	whole.inv_mass = 1.0f / weight.mass;
-	whole.inertia = {cross(heft.y, heft.z) * flip, cross(heft.z, heft.x) * flip,
-	                 cross(heft.x, heft.y) * flip};
+	whole.inv_mass = 1.0f / solid.mass;
+	whole.inertia = {solid.turn_x, solid.turn_y, solid.turn_z};
 
-	const Vec3 spin = whole.turn(swing);
+	const Vec3 spin = solid.spin;
 
 	const float reach = length(arm);
 
@@ -159,11 +95,11 @@ void Grab::carry(Lattice &lattice, Vec3 goal) {
 	if (reach > MIN_LENGTH)
 		arm = arm * (reach / length(arm));
 
-	arm = arm + (lattice.position[node] - weight.centre - arm) * (ARM_SETTLE * DT);
+	arm = arm + (lattice.position[node] - solid.centre - arm) * (ARM_SETTLE * DT);
 
-	const Vec3 speed = weight.drift + cross(spin, arm);
+	const Vec3 speed = solid.drift + cross(spin, arm);
 	const Vec3 fall = {0.0f, -GRAVITY * DT, 0.0f};
-	const Vec3 wanted = (goal - weight.centre - arm) * spring - (speed + fall) * damp;
+	const Vec3 wanted = (goal - solid.centre - arm) * spring - (speed + fall) * damp;
 
 	const float drag = damp * DT; // Stops jitter
 	const Vec3 x = Vec3{1.0f, 0.0f, 0.0f} + whole.give(arm, {1.0f, 0.0f, 0.0f}) * drag;
@@ -181,7 +117,7 @@ void Grab::carry(Lattice &lattice, Vec3 goal) {
 	const Vec3 turn = whole.turn(cross(arm, pull)) - spin * SWING_DAMP;
 
 	for (const int32_t i : piece) {
-		const Vec3 out = lattice.position[i] - weight.centre;
+		const Vec3 out = lattice.position[i] - solid.centre;
 		const Vec3 given = push + cross(turn, out);
 
 		lattice.force[i] = lattice.force[i] + given * (1.0f / lattice.inv_mass[i]);

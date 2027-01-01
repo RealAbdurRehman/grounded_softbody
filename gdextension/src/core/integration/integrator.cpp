@@ -5,16 +5,41 @@
 #include <algorithm>
 
 namespace {
-Vec3 rolling_resistance(Vec3 v, float loss) {
-	const float speed = std::sqrt(v.x * v.x + v.z * v.z);
-	if (speed > ROLL_SPEED)
+Vec3 rolling_resistance(Vec3 v, Vec3 position, const Piece &piece) {
+	if (piece.brake <= 0.0f)
 		return v;
 
-	const float keep = std::max(0.0f, 1.0f - loss / std::max(speed, FADE_SPEED));
-	v.x *= keep;
-	v.z *= keep;
+	return v - (piece.slide + cross(piece.spin, position - piece.centre)) * piece.brake;
+}
 
-	return v;
+// Sets floor drag for each piece
+void measure_pieces(Lattice &lattice) {
+	for (Piece &piece : lattice.pieces) {
+		const float loss = ROLLING * (piece.push / (piece.mass * ROLL_STEPS));
+
+		piece.push = 0.0f;
+		piece.brake = 0.0f;
+
+		if (loss <= 0.0f)
+			continue;
+
+		const Solid solid = lattice.solid_of(&lattice.piece_nodes[piece.first], piece.size);
+		const Vec3 slide = {solid.drift.x, 0.0f, solid.drift.z};
+
+		const float speed = std::sqrt(dot(slide, slide) + solid.turning / solid.mass);
+		if (speed > ROLL_SPEED || solid.moving <= 0.0f)
+			continue;
+
+		// Less drag when parts are swinging
+		const float as_one = solid.mass * dot(solid.drift, solid.drift) + solid.turning;
+		const float together = std::min(1.0f, as_one / solid.moving);
+
+		piece.brake = std::min(1.0f, loss * together / std::max(speed, FADE_SPEED));
+
+		piece.centre = solid.centre;
+		piece.slide = slide;
+		piece.spin = solid.spin;
+	}
 }
 } // namespace
 
@@ -30,13 +55,9 @@ void accelerate(Lattice &lattice) {
 }
 
 void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
-	const float loss = ROLLING * lattice.floor_push;
-
-	float pushed = 0.0f;
-	float mass = 0.0f;
-
 	const size_t count = lattice.position.size();
 	for (size_t i = 0; i < count; i++) {
+		Piece &piece = lattice.pieces[lattice.piece_of[i]];
 		const float own = lattice.grip[i];
 
 		Vec3 v = lattice.velocity[i];
@@ -53,14 +74,17 @@ void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
 		}
 
 		if (held || (v.x == 0.0f && v.z == 0.0f))
-			pushed += (v.y - falling) / lattice.inv_mass[i];
+			piece.push += (v.y - falling) / lattice.inv_mass[i];
 
-		mass += 1.0f / lattice.inv_mass[i];
-		v = rolling_resistance(v, loss);
+		v = rolling_resistance(v, lattice.position[i], piece);
 
 		lattice.velocity[i] = v;
 		lattice.position[i] = lattice.position[i] + v * DT;
 	}
 
-	lattice.floor_push = mass > 0.0f ? pushed / mass : 0.0f;
+	if (++lattice.unmeasured == ROLL_STEPS) {
+		lattice.unmeasured = 0;
+
+		measure_pieces(lattice);
+	}
 }

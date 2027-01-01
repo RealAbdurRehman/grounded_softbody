@@ -20,6 +20,7 @@ int Solver::advance(Lattice &lattice, double delta) {
 }
 
 void Solver::start(Lattice &lattice, float seconds) {
+	lattice.find_pieces();
 	colliders.gather(lattice, seconds);
 	bodies.begin(lattice, seconds);
 	skin.gather(lattice, colliders, bodies, seconds);
