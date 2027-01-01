@@ -28,8 +28,8 @@ struct Beam {
 	float stretch_limit = INFINITY; // Pull that bends beam
 	float strength = INFINITY;      // Force that snaps beam
 
-	float plastic = 0.0f;   // 0 keeps resisting, 1 gives way
-	float reach = INFINITY; // Support beams snap past this stretch
+	float plastic = 0.0f; // 0 keeps resisting, 1 gives way
+	float reach = 4.0f;   // Support beams snap past this stretch
 
 	float damp_blend = 1.0f;
 	float damp_speed = 0.0f;

@@ -11,7 +11,7 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_beam_limits", "beam", "deform", "strength", "plastic"),
 	                     &SoftBodySim::set_beam_limits);
 	ClassDB::bind_method(D_METHOD("set_beam_type", "beam", "type", "reach"),
-	                     &SoftBodySim::set_beam_type, DEFVAL(1.0f));
+	                     &SoftBodySim::set_beam_type, DEFVAL(4.0f));
 	ClassDB::bind_method(D_METHOD("set_beam_length", "beam", "length"),
 	                     &SoftBodySim::set_beam_length);
 	ClassDB::bind_method(D_METHOD("set_beam_damp_cutoff", "beam", "hz"),

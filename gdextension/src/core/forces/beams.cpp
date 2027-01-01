@@ -10,9 +10,19 @@ namespace {
 constexpr size_t SPLIT_BEAMS = 1000; // Smaller bodies aren't worth splitting
 constexpr int PARTS = 12;
 
+constexpr float SLACK_DAMPING = 0.1f;
+constexpr int OUTER_BEAMS = 2; // Beams an outside node never loses
+
+// A beam pulled past its strength
+struct Overload {
+	size_t beam;
+	Vec3 pull;
+};
+
 template <typename Give>
 // Works out each beam's pull
-void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap, const Give &give) {
+void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
+             std::vector<Overload> &overloads, const Give &give) {
 	for (size_t i = from; i < to; i++) {
 		Beam &beam = lattice.beams[i];
 
@@ -26,12 +36,12 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap, const Give
 			continue;
 
 		const bool one_sided = beam.type != BEAM_NORMAL;
-		if (one_sided && is_slack(beam, current)) {
-			if (can_snap && beam.type == BEAM_SUPPORT &&
-			    current > beam.original * (1.0f + beam.reach))
-				beam.broken = true;
+		const bool slack = one_sided && is_slack(beam, current);
 
-			beam.damp_speed = 0.0f;
+		// A support stretched too far snaps
+		if (slack && can_snap && beam.type == BEAM_SUPPORT &&
+		    current > beam.rest * (1.0f + beam.reach)) {
+			beam.broken = true;
 
 			continue;
 		}
@@ -39,16 +49,20 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap, const Give
 		const Vec3 normal = axis * (1.0f / current);
 		const float rate = dot(lattice.velocity[beam.b] - lattice.velocity[beam.a], normal);
 
-		float tension = beam.spring * (current - beam.rest) + beam.damp * damping_speed(beam, rate);
+		const float damping = beam.damp * damping_speed(beam, rate);
+
+		float tension = beam.spring * (current - beam.rest) + damping;
 		if (one_sided)
-			tension = one_way(beam.type, tension);
+			tension = slack ? SLACK_DAMPING * damping : one_way(beam.type, tension);
 
 		// Past a limit the beam bends or breaks
 		if (std::fabs(tension) > std::min({beam.squash_limit, beam.stretch_limit, beam.strength})) {
-			tension = apply_yield(beam, current, tension);
+			if (!slack)
+				tension = apply_yield(beam, current, tension);
 
 			if (can_snap && std::fabs(tension) > beam.strength) {
-				beam.broken = true;
+				beam.peak = tension;
+				overloads.push_back({i, normal * tension});
 
 				continue;
 			}
@@ -63,6 +77,10 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap, const Give
 
 // Lists which beams touch each node
 void list_ends(Lattice &lattice) {
+	if (lattice.ends.size() == lattice.beams.size() * 2 &&
+	    lattice.first_end.size() == lattice.position.size() + 1)
+		return;
+
 	std::vector<int32_t> &first = lattice.first_end;
 
 	first.assign(lattice.position.size() + 1, 0);
@@ -85,7 +103,7 @@ void list_ends(Lattice &lattice) {
 	}
 }
 
-// Adds a node's pulls in beam in order
+// Adds a node's pulls in beam order
 void add_pulls(Lattice &lattice, size_t node) {
 	Vec3 force = lattice.force[node];
 
@@ -99,15 +117,53 @@ void add_pulls(Lattice &lattice, size_t node) {
 	lattice.force[node] = force;
 }
 
+// Is a node down to its last beams
+bool must_hold(const Lattice &lattice, int32_t node) {
+	if (!lattice.skinned[node])
+		return false;
+
+	int left = 0;
+	for (int32_t i = lattice.first_end[node]; i < lattice.first_end[node + 1]; i++) {
+		const Beam &beam = lattice.beams[lattice.ends[i] / 2];
+
+		left += !beam.broken && beam.type == BEAM_NORMAL;
+	}
+
+	return left <= OUTER_BEAMS;
+}
+
+// Breaks beams one at a time, in order
+void break_overloads(Lattice &lattice, const std::vector<Overload> &overloads) {
+	if (overloads.empty())
+		return;
+
+	list_ends(lattice);
+
+	for (const Overload &overload : overloads) {
+		Beam &beam = lattice.beams[overload.beam];
+
+		if (!must_hold(lattice, beam.a) && !must_hold(lattice, beam.b)) {
+			beam.broken = true;
+
+			continue;
+		}
+
+		beam.strength = 2.0f * std::min(beam.squash_limit, beam.stretch_limit);
+
+		lattice.force[beam.a] = lattice.force[beam.a] + overload.pull;
+		lattice.force[beam.b] = lattice.force[beam.b] - overload.pull;
+	}
+}
+
 // Shares one body between cores
 void split_beam_forces(Lattice &lattice, bool can_snap) {
 	const size_t beams = lattice.beams.size();
 	const size_t nodes = lattice.position.size();
 
-	if (lattice.ends.size() != beams * 2 || lattice.first_end.size() != nodes + 1)
-		list_ends(lattice);
+	list_ends(lattice);
 
 	lattice.pulls.resize(beams);
+	std::vector<Overload> overloads[PARTS];
 
 	workers.run(PARTS, [&](int part) {
 		const size_t from = beams * part / PARTS;
@@ -115,7 +171,7 @@ void split_beam_forces(Lattice &lattice, bool can_snap) {
 
 		std::fill(lattice.pulls.begin() + from, lattice.pulls.begin() + to, Vec3{});
 
-		stretch(lattice, from, to, can_snap,
+		stretch(lattice, from, to, can_snap, overloads[part],
 		        [&](size_t i, const Beam &, Vec3 pull) { lattice.pulls[i] = pull; });
 	});
 
@@ -123,6 +179,9 @@ void split_beam_forces(Lattice &lattice, bool can_snap) {
 		for (size_t i = nodes * part / PARTS; i < nodes * (part + 1) / PARTS; i++)
 			add_pulls(lattice, i);
 	});
+
+	for (const std::vector<Overload> &part : overloads)
+		break_overloads(lattice, part);
 }
 } // namespace
 
@@ -136,10 +195,15 @@ void apply_beam_forces(Lattice &lattice, bool can_snap) {
 		return;
 	}
 
-	stretch(lattice, 0, lattice.beams.size(), can_snap, [&](size_t, const Beam &beam, Vec3 pull) {
-		lattice.force[beam.a] = lattice.force[beam.a] + pull;
-		lattice.force[beam.b] = lattice.force[beam.b] - pull;
-	});
+	std::vector<Overload> overloads;
+
+	stretch(lattice, 0, lattice.beams.size(), can_snap, overloads,
+	        [&](size_t, const Beam &beam, Vec3 pull) {
+		        lattice.force[beam.a] = lattice.force[beam.a] + pull;
+		        lattice.force[beam.b] = lattice.force[beam.b] - pull;
+	        });
+
+	break_overloads(lattice, overloads);
 }
 
 void fade_peaks(Lattice &lattice, float keep) {
