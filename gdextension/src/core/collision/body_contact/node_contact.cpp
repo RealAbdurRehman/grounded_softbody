@@ -1,4 +1,5 @@
 #include "core/collision/body_contact/node_contact.h"
+#include "core/collision/body_contact/sides.h"
 
 #include "core/collision/closest.h"
 #include "core/collision/contact.h"
@@ -148,6 +149,9 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float
 		else
 			pair.side = dot(relative, face) > 0.0f ? -1.0f : 1.0f;
 	}
+
+	if (on_face && !remembered && &nodes != &faces)
+		pair.side = node_side(nodes, pair.node, shift, a, face, pair.side);
 
 	pair.seen = tick;
 

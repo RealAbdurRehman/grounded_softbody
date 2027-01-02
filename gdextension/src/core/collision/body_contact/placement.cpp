@@ -42,6 +42,9 @@ bool closed(const Lattice &lattice) {
 	std::vector<std::pair<int32_t, int32_t>> sides;
 
 	for (const Triangle &t : lattice.triangles) {
+		if (is_torn(t, lattice.beams))
+			continue;
+
 		sides.push_back(std::minmax(t.a, t.b));
 		sides.push_back(std::minmax(t.b, t.c));
 		sides.push_back(std::minmax(t.c, t.a));
@@ -72,6 +75,9 @@ Hull hull_of(const Lattice &lattice) {
 	hull.axis = size.x > size.y && size.x > size.z ? 0 : size.y > size.z ? 1 : 2;
 
 	for (const Triangle &t : lattice.triangles) {
+		if (is_torn(t, lattice.beams))
+			continue;
+
 		const Vec3 a = lattice.position[t.a];
 		const Vec3 b = lattice.position[t.b];
 		const Vec3 c = lattice.position[t.c];
