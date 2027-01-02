@@ -6,7 +6,9 @@ static var _rigs: Array[SoftBodyRig] = []
 static var _stepped: int = -1
 
 @export var show_broken: bool = false
+
 @export var thickness_m: float = 0.02
+@export var air_drag: float = 1.0
 
 var _sim: SoftBodySim
 
@@ -72,6 +74,7 @@ func _step_all(delta: float) -> void:
 
 func _add_colliders(sim: SoftBodySim) -> void:
 	sim.set_thickness(thickness_m)
+	sim.set_air_drag(air_drag)
 
 	for node: Node in get_tree().root.find_children("*", "CollisionShape3D", true, false):
 		var collision: CollisionShape3D = node

@@ -217,6 +217,14 @@ void SoftBodySim::set_node_coefs(int p_node, float p_surface, float p_volume) {
 	lattice.volume[p_node] = p_volume;
 }
 
+void SoftBodySim::set_air_drag(float p_coefficient) {
+	finish_step();
+
+	ERR_FAIL_COND_MSG(p_coefficient < 0.0f, "Air drag can't be below zero.");
+
+	solver.air_drag.coefficient = p_coefficient;
+}
+
 void SoftBodySim::set_node_fixed(int p_node, bool p_fixed) {
 	finish_step();
 

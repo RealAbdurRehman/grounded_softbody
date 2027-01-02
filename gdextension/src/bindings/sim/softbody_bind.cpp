@@ -27,9 +27,11 @@ void SoftBodySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_beam_group", "group"), &SoftBodySim::get_beam_group);
 
 	ClassDB::bind_method(D_METHOD("set_node_grip", "node", "grip"), &SoftBodySim::set_node_grip);
-	ClassDB::bind_method(D_METHOD("set_thickness", "thickness"), &SoftBodySim::set_thickness);
 	ClassDB::bind_method(D_METHOD("set_node_coefs", "node", "surface", "volume"),
 	                     &SoftBodySim::set_node_coefs);
+	ClassDB::bind_method(D_METHOD("set_thickness", "thickness"), &SoftBodySim::set_thickness);
+
+	ClassDB::bind_method(D_METHOD("set_air_drag", "coefficient"), &SoftBodySim::set_air_drag);
 
 	ClassDB::bind_method(D_METHOD("set_node_fixed", "node", "fixed"), &SoftBodySim::set_node_fixed,
 	                     DEFVAL(true));

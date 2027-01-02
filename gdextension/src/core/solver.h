@@ -6,6 +6,8 @@
 
 #include "core/collision/body_contact/body_contact.h"
 
+#include "core/forces/air_drag.h"
+
 #include "core/ground/soft_ground.h"
 
 #include "core/interaction/grab.h"
@@ -24,6 +26,8 @@ struct Solver {
 	SoftGround soft_ground;
 
 	Grab grab;
+
+	AirDrag air_drag;
 
 	std::map<uint64_t, BodyContact> touching;
 	uint64_t id = next_id();

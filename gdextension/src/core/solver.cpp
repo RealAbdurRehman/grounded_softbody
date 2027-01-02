@@ -28,6 +28,7 @@ void Solver::start(Lattice &lattice, float seconds) {
 
 void Solver::press(Lattice &lattice) {
 	apply_beam_forces(lattice, grab.piece.empty());
+	air_drag.apply(lattice);
 
 	grab.apply(lattice, colliders);
 	soft_ground.push(lattice, colliders);
