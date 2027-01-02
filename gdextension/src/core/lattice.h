@@ -43,6 +43,7 @@ struct Piece {
 struct Lattice {
 	std::vector<Vec3> position; // Offset from origin
 	std::vector<Vec3> velocity;
+	std::vector<Vec3> shifted; // Moved by contact this step
 
 	std::vector<Vec3> force;     // Zeroed each step
 	std::vector<float> inv_mass; // 1 / mass
@@ -92,5 +93,11 @@ struct Lattice {
 	// How much a push moves a node
 	float give(size_t node) const {
 		return fixed[node] ? 0.0f : inv_mass[node];
+	}
+
+	// Moves a node without giving it speed
+	void shift(size_t node, Vec3 by) {
+		position[node] = position[node] + by;
+		shifted[node] = shifted[node] + by;
 	}
 };

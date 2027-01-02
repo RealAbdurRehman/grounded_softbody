@@ -67,9 +67,23 @@ void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
 		Piece &piece = lattice.pieces[lattice.piece_of[i]];
 		const float own = lattice.grip[i];
 
+		const Vec3 shifted = lattice.shifted[i];
+		const bool shoved = dot(shifted, shifted) > 0.0f;
+
+		// Go back to where contact found it
+		if (shoved) {
+			lattice.position[i] = lattice.position[i] - shifted;
+			lattice.shifted[i] = {};
+		}
+
 		Vec3 v = lattice.fixed[i] ? Vec3{} : lattice.velocity[i];
+
+		const Vec3 unpushed = v;
+
 		if (!bodies.list.empty())
 			bodies.push(v, lattice.position[i], lattice.give(i), colliders.radius, own);
+
+		const bool on_body = dot(v - unpushed, v - unpushed) > 0.0f;
 
 		if (lattice.fixed[i]) {
 			lattice.velocity[i] = {};
@@ -93,7 +107,17 @@ void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
 		v = rolling_resistance(v, lattice.position[i], piece);
 
 		lattice.velocity[i] = v;
-		lattice.position[i] = lattice.position[i] + v * DT;
+
+		Vec3 travel = v;
+
+		if (shoved && !on_body) {
+			travel = v + shifted * (1.0f / DT);
+
+			if (colliders.busy() && !lattice.through_ground[i])
+				colliders.collide(travel, lattice.position[i], 0.0f);
+		}
+
+		lattice.position[i] = lattice.position[i] + travel * DT;
 	}
 
 	if (++lattice.unmeasured == ROLL_STEPS) {

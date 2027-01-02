@@ -234,11 +234,11 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair, Vec3 
 	if (extra > 0.0f) {
 		const Vec3 move = normal * (extra * DT / give);
 
-		mine.position[a] = mine.position[a] + move * ((1.0f - s) * a_m);
-		mine.position[b] = mine.position[b] + move * (s * b_m);
+		mine.shift(a, move * ((1.0f - s) * mine.give(a)));
+		mine.shift(b, move * (s * mine.give(b)));
 
-		theirs.position[c] = theirs.position[c] - move * ((1.0f - t) * c_m);
-		theirs.position[d] = theirs.position[d] - move * (t * d_m);
+		theirs.shift(c, move * (-(1.0f - t) * theirs.give(c)));
+		theirs.shift(d, move * (-t * theirs.give(d)));
 	}
 
 	return true;

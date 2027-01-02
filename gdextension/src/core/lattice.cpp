@@ -17,6 +17,7 @@ int Lattice::add_node(double x, double y, double z, float mass) {
 
 	position.push_back(to_local(x, y, z));
 	velocity.push_back({});
+	shifted.push_back({});
 
 	force.push_back({});
 	inv_mass.push_back(1.0f / mass);

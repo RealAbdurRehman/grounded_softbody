@@ -208,11 +208,11 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, Vec3 
 	if (extra > 0.0f) {
 		const Vec3 move = normal * (extra * DT / give);
 
-		nodes.position[pair.node] = nodes.position[pair.node] + move * node_m;
+		nodes.shift(pair.node, move * node_m);
 
-		faces.position[triangle.a] = faces.position[triangle.a] - move * (w.x * a_m);
-		faces.position[triangle.b] = faces.position[triangle.b] - move * (w.y * b_m);
-		faces.position[triangle.c] = faces.position[triangle.c] - move * (w.z * c_m);
+		faces.shift(triangle.a, move * (-w.x * faces.give(triangle.a)));
+		faces.shift(triangle.b, move * (-w.y * faces.give(triangle.b)));
+		faces.shift(triangle.c, move * (-w.z * faces.give(triangle.c)));
 	}
 
 	return true;
