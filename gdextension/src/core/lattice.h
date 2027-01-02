@@ -1,6 +1,8 @@
 #pragma once
 
+#include "core/common/float4.h"
 #include "core/common/vec3.h"
+
 #include "core/elements/beam.h"
 #include "core/elements/triangle.h"
 
@@ -61,6 +63,11 @@ struct Lattice {
 	std::vector<Vec3> pulls;
 	std::vector<int32_t> first_end;
 	std::vector<int32_t> ends;
+
+	std::vector<Float4> packed_position; // Copies that load faster
+	std::vector<Float4> packed_velocity;
+
+	std::vector<Float4> packed_force;
 
 	std::vector<Piece> pieces;
 	std::vector<int32_t> piece_of;

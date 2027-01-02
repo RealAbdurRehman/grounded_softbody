@@ -4,6 +4,10 @@ env = SConscript("godot-cpp/SConstruct", {"api_version": "4.7"})
 
 env.Append(CPPPATH=["src/"])
 
+if env["platform"] == "web":
+    env = env.Clone()
+    env.Append(CCFLAGS=["-msimd128"])
+
 build_dir = "build/" + env["suffix"][1:]
 env.VariantDir(build_dir, "src", duplicate=False)
 
