@@ -16,10 +16,11 @@ struct NodePair {
 	float side; // Front or back of the triangle
 };
 
+// Lists nodes that could touch triangles
 void find_node_pairs(const PatchSide &nodes, const PatchSide &faces, const Search &search,
                      const std::vector<NodePair> &before, const std::vector<NodePair> &kept,
                      std::vector<NodePair> &found);
 
-// Stops nodes crossing a body's triangles
+// Pushes a node and triangle apart
 bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float radius,
                float moving, int32_t tick);

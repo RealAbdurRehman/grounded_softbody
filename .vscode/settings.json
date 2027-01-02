@@ -6,5 +6,6 @@
   "[cpp]": {
     "editor.defaultFormatter": "ms-vscode.cpptools"
   },
-  "cmake.sourceDirectory": "/Users/abdurrehman/Developing/Godot/grounded_softbody/gdextension/godot-cpp"
+  "cmake.sourceDirectory": "/Users/abdurrehman/Developing/Godot/grounded_softbody/gdextension/godot-cpp",
+  "files.insertFinalNewline": true
 }

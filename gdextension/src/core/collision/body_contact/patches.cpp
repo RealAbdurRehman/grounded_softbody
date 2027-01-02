@@ -16,6 +16,7 @@ struct Item {
 	Vec3 middle;
 };
 
+// Halves a group until it is small
 void split(std::vector<Item> &items, size_t first, size_t last, std::vector<size_t> &ends) {
 	if (last - first <= PATCH) {
 		ends.push_back(last);

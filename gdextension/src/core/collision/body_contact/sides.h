@@ -2,8 +2,6 @@
 
 #include "core/lattice.h"
 
-#include <cstdint>
-
 // Lets joined nodes decide a node's side
 float node_side(const Lattice &nodes, int32_t node, Vec3 shift, Vec3 corner, Vec3 face, float side);
 

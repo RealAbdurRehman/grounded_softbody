@@ -94,11 +94,15 @@ struct Patches {
 	size_t pieces = 0;
 
 	bool stale(const Lattice &lattice) const;
-	void cut(const Lattice &lattice);
+	void cut(const Lattice &lattice); // Groups nearby nodes, triangles and edges
 
+	// Updates each group's box and movement
 	bool follow(const Lattice &lattice, Vec3 shift, Vec3 turn, Vec3 wound, float stretch);
+
+	// Measures how the whole body moved
 	bool drift(const Lattice &lattice, Vec3 since, Vec3 turn, Motion &found) const;
 
+	// True while an edge still has a triangle
 	bool whole(const Lattice &lattice, int32_t edge) const;
 };
 

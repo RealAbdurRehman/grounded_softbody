@@ -18,9 +18,11 @@ struct EdgePair {
 	Vec3 side; // Which way the edges were apart
 };
 
+// Lists edges that could touch
 void find_edge_pairs(const PatchSide &mine, const PatchSide &theirs, const Search &search,
                      bool same_patch, const std::vector<EdgePair> &before,
                      const std::vector<EdgePair> &kept, std::vector<EdgePair> &found);
 
+// Pushes two edges apart
 bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
                const Patches &my_patches, const Patches &their_patches, int32_t tick);
