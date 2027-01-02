@@ -1,6 +1,8 @@
 #pragma once
 
+#include "core/collision/contact.h"
 #include "core/collision/shapes.h"
+
 #include "core/common/vec3.h"
 
 #include "core/lattice.h"
@@ -58,7 +60,40 @@ struct Body {
 
 	Vec3 turn(Vec3 v) const;
 	Vec3 give(Vec3 arm, Vec3 pushed) const;
+
+	void settle(int passes); // Lets the ground push the body back
 };
+
+template <class Relative, class Give, class Apply>
+// Push again after the ground has pushed back
+void push_held(Body *held, Vec3 normal, float target, const Grip &grip, const Relative &relative,
+               const Give &give, const Apply &apply) {
+	const int rounds = held && !held->supports.empty() ? HELD_ROUNDS : 1;
+
+	Vec3 given;
+
+	for (int round = 0; round < rounds; round++) {
+		const Vec3 without = relative() - give(given);
+
+		Vec3 total;
+		if (dot(without, normal) < target)
+			total = impulse_for(without, normal, target, grip, give);
+
+		const Vec3 impulse = total - given;
+		given = total;
+
+		apply(impulse);
+
+		if (rounds == 1)
+			return;
+
+		held->settle(1);
+
+		const Vec3 change = give(impulse);
+		if (round > 0 && dot(change, change) < HELD_DONE * HELD_DONE)
+			return;
+	}
+}
 
 // Nearby bodies the node can push
 struct Bodies {

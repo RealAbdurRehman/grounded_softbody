@@ -12,26 +12,6 @@ Vec3 unit(Vec3 v) {
 	return v * (1.0f / length(v));
 }
 
-void settle(Body &body) {
-	if (body.inv_mass <= 0.0f)
-		return;
-
-	for (int pass = 0; pass < SUPPORT_PASSES; pass++) {
-		for (const Support &support : body.supports) {
-			const Vec3 relative = body.velocity + cross(body.spin, support.arm) - support.velocity;
-
-			if (!(dot(relative, support.normal) < 0.0f))
-				continue;
-
-			const auto give = [&](Vec3 pushed) { return body.give(support.arm, pushed); };
-			const Vec3 impulse = impulse_for(relative, support.normal, 0.0f, body.grip, give);
-
-			body.velocity = body.velocity + impulse * body.inv_mass;
-			body.spin = body.spin + body.turn(cross(support.arm, impulse));
-		}
-	}
-}
-
 void rotate(Axes &axes, Vec3 spin) {
 	const Vec3 x = unit(axes.x + cross(spin, axes.x) * DT);
 	const Vec3 y = axes.y + cross(spin, axes.y) * DT;
@@ -48,6 +28,26 @@ Vec3 Body::turn(Vec3 v) const {
 
 Vec3 Body::give(Vec3 arm, Vec3 pushed) const {
 	return pushed * inv_mass + cross(turn(cross(arm, pushed)), arm);
+}
+
+void Body::settle(int passes) {
+	if (inv_mass <= 0.0f)
+		return;
+
+	for (int pass = 0; pass < passes; pass++) {
+		for (const Support &support : supports) {
+			const Vec3 relative = velocity + cross(spin, support.arm) - support.velocity;
+
+			if (!(dot(relative, support.normal) < 0.0f))
+				continue;
+
+			const auto push = [&](Vec3 pushed) { return give(support.arm, pushed); };
+			const Vec3 impulse = impulse_for(relative, support.normal, 0.0f, grip, push);
+
+			velocity = velocity + impulse * inv_mass;
+			spin = spin + turn(cross(support.arm, impulse));
+		}
+	}
 }
 
 Body *Bodies::find(int64_t key) {
@@ -84,7 +84,7 @@ void Bodies::accelerate() {
 		if (body.inv_mass > 0.0f)
 			body.velocity = body.velocity + body.gravity * DT;
 
-		settle(body);
+		body.settle(SUPPORT_PASSES);
 	}
 }
 
@@ -133,23 +133,27 @@ void Bodies::push(Vec3 &v, Vec3 position, float inv_mass, float radius, float sc
 				return pushed * inv_mass + body.give(arm, pushed);
 			};
 
-			const Vec3 impulse =
-			    impulse_for(relative, normal, target, body.grip.scaled(scale), give);
+			const auto relative_now = [&] { return v - body.velocity - cross(body.spin, arm); };
 
-			v = v + impulse * inv_mass;
+			const auto apply = [&](Vec3 impulse) {
+				v = v + impulse * inv_mass;
 
-			body.velocity = body.velocity - impulse * body.inv_mass;
-			body.spin = body.spin - body.turn(cross(arm, impulse));
+				body.velocity = body.velocity - impulse * body.inv_mass;
+				body.spin = body.spin - body.turn(cross(arm, impulse));
 
-			body.impulse = body.impulse - impulse;
-			body.twist = body.twist - cross(arm, impulse);
+				body.impulse = body.impulse - impulse;
+				body.twist = body.twist - cross(arm, impulse);
+			};
+
+			push_held(inv_mass > 0.0f ? &body : nullptr, normal, target, body.grip.scaled(scale),
+			          relative_now, give, apply);
 		}
 	}
 }
 
 void Bodies::move() {
 	for (Body &body : list) {
-		settle(body);
+		body.settle(SUPPORT_PASSES);
 
 		body.position = body.position + body.velocity * DT;
 		rotate(body.axes, body.spin);

@@ -392,7 +392,6 @@ void Skin::touch_side(Lattice &lattice, const Near &other, const Axes &turn, Vec
 void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, float depth,
                  const Grip &grip) const {
 	Vec3 point;
-	Vec3 skin;
 	float share = 0.0f;
 	float rough = 0.0f;
 
@@ -401,7 +400,6 @@ void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, fl
 
 	for (int i = 0; i < 3; i++) {
 		point = point + lattice.position[spot.node[i]] * spot.share[i];
-		skin = skin + lattice.velocity[spot.node[i]] * spot.share[i];
 
 		share += spot.share[i] * spot.share[i] * (wall ? 0.0f : lattice.inv_mass[spot.node[i]]);
 		rough += spot.share[i] * lattice.grip[spot.node[i]];
@@ -411,35 +409,46 @@ void Skin::press(Lattice &lattice, Body *body, const Spot &spot, Vec3 normal, fl
 		return;
 
 	const Vec3 arm = body ? point - body->position : Vec3{};
-	const Vec3 speed = body ? body->velocity + cross(body->spin, arm) : Vec3{};
 
-	const Vec3 relative = speed - skin;
+	const auto relative_now = [&] {
+		Vec3 skin;
+		for (int i = 0; i < 3; i++)
+			skin = skin + lattice.velocity[spot.node[i]] * spot.share[i];
+
+		const Vec3 speed = body ? body->velocity + cross(body->spin, arm) : Vec3{};
+
+		return speed - skin;
+	};
 
 	float target = std::min(depth / DT, PUSH_OUT_SPEED);
 	if (body && depth > 0.0f)
 		target = std::min(depth * PUSH_OUT_SHARE / tick, PUSH_OUT_SPEED);
 
-	if (!(dot(relative, normal) < target))
+	if (!(dot(relative_now(), normal) < target))
 		return;
 
 	const auto give = [&](Vec3 pushed) {
 		return body ? pushed * share + body->give(arm, pushed) : pushed * share;
 	};
 
-	const Vec3 impulse = impulse_for(relative, normal, target, grip.scaled(rough), give);
+	const auto apply = [&](Vec3 impulse) {
+		for (int i = 0; i < 3; i++) {
+			const int32_t node = spot.node[i];
+			lattice.velocity[node] =
+			    lattice.velocity[node] -
+			    impulse * (spot.share[i] * (wall ? 0.0f : lattice.inv_mass[node]));
+		}
 
-	for (int i = 0; i < 3; i++) {
-		const int32_t node = spot.node[i];
-		lattice.velocity[node] = lattice.velocity[node] -
-		                         impulse * (spot.share[i] * (wall ? 0.0f : lattice.inv_mass[node]));
-	}
+		if (!body)
+			return;
 
-	if (!body)
-		return;
+		body->velocity = body->velocity + impulse * body->inv_mass;
+		body->spin = body->spin + body->turn(cross(arm, impulse));
 
-	body->velocity = body->velocity + impulse * body->inv_mass;
-	body->spin = body->spin + body->turn(cross(arm, impulse));
+		body->impulse = body->impulse + impulse;
+		body->twist = body->twist + cross(arm, impulse);
+	};
 
-	body->impulse = body->impulse + impulse;
-	body->twist = body->twist + cross(arm, impulse);
+	push_held(share > 0.0f ? body : nullptr, normal, target, grip.scaled(rough), relative_now, give,
+	          apply);
 }
