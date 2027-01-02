@@ -190,7 +190,7 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, Vec3 
 	const Vec3 without = relative - given * give;
 
 	Vec3 after = without;
-	contact(after, normal, depth, Grip{}.scaled(nodes.grip[pair.node]), BODY_PUSH_SPEED);
+	contact(after, normal, depth, Grip{}.scaled(nodes.grip[pair.node]), BODY_KEPT_SPEED);
 
 	const Vec3 total = (after - without) * (1.0f / give);
 	const Vec3 impulse = total - given;
@@ -202,6 +202,18 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, Vec3 
 	a_v = a_v - impulse * (w.x * a_m);
 	b_v = b_v - impulse * (w.y * b_m);
 	c_v = c_v - impulse * (w.z * c_m);
+
+	const float extra = std::min(depth / DT, BODY_PUSH_SPEED) - std::max(dot(after, normal), 0.0f);
+
+	if (extra > 0.0f) {
+		const Vec3 move = normal * (extra * DT / give);
+
+		nodes.position[pair.node] = nodes.position[pair.node] + move * node_m;
+
+		faces.position[triangle.a] = faces.position[triangle.a] - move * (w.x * a_m);
+		faces.position[triangle.b] = faces.position[triangle.b] - move * (w.y * b_m);
+		faces.position[triangle.c] = faces.position[triangle.c] - move * (w.z * c_m);
+	}
 
 	return true;
 }

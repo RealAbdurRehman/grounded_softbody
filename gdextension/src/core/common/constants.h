@@ -11,7 +11,8 @@ constexpr float PUSH_OUT_SPEED = 1.0f; // How fast a sunken node is pushed out
 constexpr float PUSH_OUT_SHARE = 0.2f; // How much overlap is fixed each tick
 
 constexpr float BODY_PUSH_SPEED = 3.0f; // Fastest push apart
-constexpr float BODY_RECOVER = 0.1f;    // Fix 10% of overlap per step
+constexpr float BODY_KEPT_SPEED = 0.3f;
+constexpr float BODY_RECOVER = 0.1f; // Fix 10% of overlap per step
 
 constexpr int HELD_ROUNDS = 8;      // Most pushes on a resting body
 constexpr float HELD_DONE = 0.001f; // Stop once a push changes less than this

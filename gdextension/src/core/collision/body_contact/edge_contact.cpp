@@ -216,7 +216,7 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair, Vec3 
 	const Vec3 without = relative - given * give;
 
 	Vec3 after = without;
-	contact(after, normal, depth, Grip{}.scaled(rough), BODY_PUSH_SPEED);
+	contact(after, normal, depth, Grip{}.scaled(rough), BODY_KEPT_SPEED);
 
 	const Vec3 total = (after - without) * (1.0f / give);
 	const Vec3 impulse = total - given;
@@ -228,6 +228,18 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair, Vec3 
 
 	theirs.velocity[c] = theirs.velocity[c] - impulse * ((1.0f - t) * c_m);
 	theirs.velocity[d] = theirs.velocity[d] - impulse * (t * d_m);
+
+	const float extra = std::min(depth / DT, BODY_PUSH_SPEED) - std::max(dot(after, normal), 0.0f);
+
+	if (extra > 0.0f) {
+		const Vec3 move = normal * (extra * DT / give);
+
+		mine.position[a] = mine.position[a] + move * ((1.0f - s) * a_m);
+		mine.position[b] = mine.position[b] + move * (s * b_m);
+
+		theirs.position[c] = theirs.position[c] - move * ((1.0f - t) * c_m);
+		theirs.position[d] = theirs.position[d] - move * (t * d_m);
+	}
 
 	return true;
 }
