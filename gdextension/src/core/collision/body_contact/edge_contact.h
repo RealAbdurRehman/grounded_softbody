@@ -24,5 +24,5 @@ void find_edge_pairs(const PatchSide &mine, const PatchSide &theirs, const Searc
                      const std::vector<EdgePair> &kept, std::vector<EdgePair> &found);
 
 // Pushes two edges apart
-bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
+bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair, Vec3 &given,
                const Patches &my_patches, const Patches &their_patches, int32_t tick);

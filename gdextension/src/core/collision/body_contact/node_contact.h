@@ -22,5 +22,5 @@ void find_node_pairs(const PatchSide &nodes, const PatchSide &faces, const Searc
                      std::vector<NodePair> &found);
 
 // Pushes a node and triangle apart
-bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float radius,
-               float moving, int32_t tick);
+bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, Vec3 &given,
+               float radius, float moving, int32_t tick);

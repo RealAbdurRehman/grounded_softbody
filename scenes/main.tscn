@@ -44,9 +44,11 @@ ambient_light_energy = 0.8
 tonemap_mode = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8rti0"]
+size = Vector3(7, 1, 7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_o6xl0"]
 material = ExtResource("3_o6xl0")
+size = Vector3(7, 1, 7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_85g3d"]
 size = Vector3(200, 1, 200)
@@ -1161,14 +1163,14 @@ far = 1000.0
 script = ExtResource("1_tefeu")
 
 [node name="DropTest1" type="Node3D" parent="." unique_id=1674685526]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -5)
 script = ExtResource("2_o6xl0")
-nodes = Vector3i(4, 10, 4)
+nodes = Vector3i(4, 11, 5)
 length_m = 5.0
 tilt_deg = 90.0
 
 [node name="DropTest2" type="Node3D" parent="." unique_id=466448236]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 30)
 script = ExtResource("2_o6xl0")
 nodes = Vector3i(4, 30, 4)
 length_m = 18.0

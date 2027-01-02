@@ -274,8 +274,10 @@ void BodyContact::push_nodes(Lattice &nodes, Lattice &faces, Vec3 offset,
 			NodePair &node = found[i];
 
 			if (by >= node.wake) {
-				if (push_node(nodes, faces, offset, node, radius, pair.next, tick)) {
-					hot.push_back({k, static_cast<int32_t>(i)});
+				Vec3 given;
+
+				if (push_node(nodes, faces, offset, node, given, radius, pair.next, tick)) {
+					hot.push_back({k, static_cast<int32_t>(i), given});
 					node.wake = 0.0f;
 				} else
 					node.wake += pair.travel;
@@ -288,8 +290,9 @@ void BodyContact::push_nodes(Lattice &nodes, Lattice &faces, Vec3 offset,
 	}
 
 	for (int pass = 1; pass < PASSES; pass++)
-		for (const auto &[k, i] : hot)
-			push_node(nodes, faces, offset, (near[k].*close)[i], radius, INFINITY, tick);
+		for (Touch &touch : hot)
+			push_node(nodes, faces, offset, (near[touch.near].*close)[touch.index], touch.given,
+			          radius, INFINITY, tick);
 }
 
 void BodyContact::push_edges(Lattice &mine, Lattice &theirs, Vec3 shift) {
@@ -311,8 +314,10 @@ void BodyContact::push_edges(Lattice &mine, Lattice &theirs, Vec3 shift) {
 			EdgePair &found = pair.edges[i];
 
 			if (by >= found.wake) {
-				if (push_edge(mine, theirs, shift, found, my_patches, their_side, tick)) {
-					hot.push_back({k, static_cast<int32_t>(i)});
+				Vec3 given;
+
+				if (push_edge(mine, theirs, shift, found, given, my_patches, their_side, tick)) {
+					hot.push_back({k, static_cast<int32_t>(i), given});
 					found.wake = 0.0f;
 				} else
 					found.wake += pair.travel;
@@ -325,8 +330,9 @@ void BodyContact::push_edges(Lattice &mine, Lattice &theirs, Vec3 shift) {
 	}
 
 	for (int pass = 1; pass < PASSES; pass++)
-		for (const auto &[k, i] : hot)
-			push_edge(mine, theirs, shift, near[k].edges[i], my_patches, their_side, tick);
+		for (Touch &touch : hot)
+			push_edge(mine, theirs, shift, near[touch.near].edges[touch.index], touch.given,
+			          my_patches, their_side, tick);
 }
 
 void BodyContact::set_slack() {

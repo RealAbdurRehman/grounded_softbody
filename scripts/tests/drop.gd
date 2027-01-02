@@ -5,7 +5,7 @@ extends SoftBodyRig
 
 @export var spring: float = 600000.0
 
-@export var damp: float = 150.0
+@export var damp: float = 300.0
 @export var damp_cutoff_hz: float = 0.0
 
 @export var deform: float = 1200.0

@@ -6,7 +6,6 @@
 #include "core/lattice.h"
 
 #include <cstdint>
-#include <utility>
 #include <vector>
 
 // Stops two bodies going into each other or themselves
@@ -32,13 +31,21 @@ struct BodyContact {
 		std::vector<EdgePair> edges;
 	};
 
+	// Two parts touching this step
+	struct Touch {
+		int32_t near;
+		int32_t index;
+
+		Vec3 given; // Push already given
+	};
+
 	Patches my_patches;
 	Patches their_patches;
 
 	std::vector<Near> near;
 	std::vector<int32_t> due;
 
-	std::vector<std::pair<int32_t, int32_t>> hot; // Pairs touching this step
+	std::vector<Touch> hot; // Pairs touching this step
 
 	std::vector<NodePair> old_on_mine;
 	std::vector<NodePair> old_on_theirs;

@@ -90,8 +90,8 @@ void find_node_pairs(const PatchSide &nodes, const PatchSide &faces, const Searc
 	}
 }
 
-bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float radius,
-               float moving, int32_t tick) {
+bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, Vec3 &given,
+               float radius, float moving, int32_t tick) {
 	const Triangle &triangle = faces.triangles[pair.triangle];
 	pair.wake = INFINITY;
 
@@ -133,7 +133,9 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float
 
 	const Vec3 relative = node_v - (a_v * w.x + b_v * w.y + c_v * w.z);
 
-	if (apart >= reach + length(relative) * DT) {
+	const bool pushed = dot(given, given) > 0.0f;
+
+	if (!pushed && apart >= reach + length(relative) * DT) {
 		pair.seen = 0;
 
 		return false;
@@ -170,7 +172,7 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float
 	if (depth > 0.0f)
 		depth *= BODY_RECOVER;
 
-	if (!(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
+	if (!pushed && !(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
 		return false;
 
 	const float node_m = nodes.give(pair.node);
@@ -185,10 +187,15 @@ bool push_node(Lattice &nodes, Lattice &faces, Vec3 shift, NodePair &pair, float
 	if (give <= 0.0f)
 		return false;
 
-	Vec3 after = relative;
+	const Vec3 without = relative - given * give;
+
+	Vec3 after = without;
 	contact(after, normal, depth, Grip{}.scaled(nodes.grip[pair.node]), BODY_PUSH_SPEED);
 
-	const Vec3 impulse = (after - relative) * (1.0f / give);
+	const Vec3 total = (after - without) * (1.0f / give);
+	const Vec3 impulse = total - given;
+
+	given = total;
 
 	node_v = node_v + impulse * node_m;
 

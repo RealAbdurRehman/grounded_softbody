@@ -119,7 +119,7 @@ void find_edge_pairs(const PatchSide &mine, const PatchSide &theirs, const Searc
 	}
 }
 
-bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
+bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair, Vec3 &given,
                const Patches &my_patches, const Patches &their_patches, int32_t tick) {
 	pair.wake = INFINITY;
 
@@ -151,7 +151,9 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
 	const Vec3 relative = mine.velocity[a] * (1.0f - s) + mine.velocity[b] * s -
 	                      (theirs.velocity[c] * (1.0f - t) + theirs.velocity[d] * t);
 
-	if (apart >= pair.thickness + length(relative) * DT) {
+	const bool pushed = dot(given, given) > 0.0f;
+
+	if (!pushed && apart >= pair.thickness + length(relative) * DT) {
 		pair.seen = 0;
 
 		return false;
@@ -191,7 +193,7 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
 	if (depth > 0.0f)
 		depth *= BODY_RECOVER;
 
-	if (!(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
+	if (!pushed && !(dot(relative, normal) < std::min(depth / DT, BODY_PUSH_SPEED)))
 		return false;
 
 	const bool my_wall = mine.fixed[a] && mine.fixed[b];
@@ -211,10 +213,15 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
 	const float rough = 0.5f * (mine.grip[a] * (1.0f - s) + mine.grip[b] * s +
 	                            theirs.grip[c] * (1.0f - t) + theirs.grip[d] * t);
 
-	Vec3 after = relative;
+	const Vec3 without = relative - given * give;
+
+	Vec3 after = without;
 	contact(after, normal, depth, Grip{}.scaled(rough), BODY_PUSH_SPEED);
 
-	const Vec3 impulse = (after - relative) * (1.0f / give);
+	const Vec3 total = (after - without) * (1.0f / give);
+	const Vec3 impulse = total - given;
+
+	given = total;
 
 	mine.velocity[a] = mine.velocity[a] + impulse * ((1.0f - s) * a_m);
 	mine.velocity[b] = mine.velocity[b] + impulse * (s * b_m);
