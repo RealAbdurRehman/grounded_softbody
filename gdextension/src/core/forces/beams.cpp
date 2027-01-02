@@ -27,14 +27,20 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 	for (size_t i = from; i < to; i++) {
 		Beam &beam = lattice.beams[i];
 
-		if (beam.broken)
+		if (beam.broken) {
+			give(i, beam, Vec3{});
+
 			continue;
+		}
 
 		const Vec3 axis = lattice.position[beam.b] - lattice.position[beam.a];
 		const float current = length(axis);
 
-		if (current < MIN_LENGTH)
+		if (current < MIN_LENGTH) {
+			give(i, beam, Vec3{});
+
 			continue;
+		}
 
 		const bool one_sided = beam.type != BEAM_NORMAL;
 		const bool slack = one_sided && is_slack(beam, current);
@@ -45,6 +51,8 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 			beam.broken = true;
 			if (beam.break_group > 0)
 				overloads.push_back({i, true});
+
+			give(i, beam, Vec3{});
 
 			continue;
 		}
@@ -66,6 +74,8 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 			if (can_snap && (std::fabs(tension) > beam.strength || is_torn_apart(beam))) {
 				beam.peak = tension;
 				overloads.push_back({i});
+
+				give(i, beam, Vec3{});
 
 				continue;
 			}
@@ -129,8 +139,6 @@ void split_beam_forces(Lattice &lattice, bool can_snap) {
 	workers.run(PARTS, [&](int part) {
 		const size_t from = beams * part / PARTS;
 		const size_t to = beams * (part + 1) / PARTS;
-
-		std::fill(lattice.pulls.begin() + from, lattice.pulls.begin() + to, Vec3{});
 
 		stretch(lattice, from, to, can_snap, overloads[part],
 		        [&](size_t i, const Beam &, Vec3 pull) { lattice.pulls[i] = pull; });

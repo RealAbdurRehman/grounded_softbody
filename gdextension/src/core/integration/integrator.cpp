@@ -68,7 +68,8 @@ void integrate(Lattice &lattice, const Colliders &colliders, Bodies &bodies) {
 		const float own = lattice.grip[i];
 
 		Vec3 v = lattice.fixed[i] ? Vec3{} : lattice.velocity[i];
-		bodies.push(v, lattice.position[i], lattice.give(i), colliders.radius, own);
+		if (!bodies.list.empty())
+			bodies.push(v, lattice.position[i], lattice.give(i), colliders.radius, own);
 
 		if (lattice.fixed[i]) {
 			lattice.velocity[i] = {};
