@@ -78,34 +78,6 @@ void stretch(Lattice &lattice, size_t from, size_t to, bool can_snap,
 	}
 }
 
-// Lists which beams touch each node
-void list_ends(Lattice &lattice) {
-	if (lattice.ends.size() == lattice.beams.size() * 2 &&
-	    lattice.first_end.size() == lattice.position.size() + 1)
-		return;
-
-	std::vector<int32_t> &first = lattice.first_end;
-
-	first.assign(lattice.position.size() + 1, 0);
-	for (const Beam &beam : lattice.beams) {
-		first[beam.a + 1]++;
-		first[beam.b + 1]++;
-	}
-
-	for (size_t i = 1; i < first.size(); i++)
-		first[i] += first[i - 1];
-
-	std::vector<int32_t> next = first;
-
-	lattice.ends.resize(lattice.beams.size() * 2);
-	for (size_t i = 0; i < lattice.beams.size(); i++) {
-		const int32_t end = static_cast<int32_t>(i) * 2;
-
-		lattice.ends[next[lattice.beams[i].a]++] = end;
-		lattice.ends[next[lattice.beams[i].b]++] = end + 1;
-	}
-}
-
 // Adds a node's pulls in beam order
 void add_pulls(Lattice &lattice, size_t node) {
 	Vec3 force = lattice.force[node];
@@ -149,7 +121,7 @@ void split_beam_forces(Lattice &lattice, bool can_snap) {
 	const size_t beams = lattice.beams.size();
 	const size_t nodes = lattice.position.size();
 
-	list_ends(lattice);
+	lattice.list_ends();
 
 	lattice.pulls.resize(beams);
 	std::vector<Overload> overloads[PARTS];

@@ -1,5 +1,7 @@
 #include "core/world.h"
 
+#include "core/collision/body_contact/placement.h"
+
 #include "core/common/constants.h"
 #include "core/common/workers.h"
 
@@ -284,6 +286,39 @@ std::vector<size_t> groups_of(const std::vector<Member> &members, const std::vec
 }
 } // namespace
 
+void place_new(std::vector<Member> &members) {
+	const auto placed = [](const Member &member) { return member.solver->placed; };
+	if (std::all_of(members.begin(), members.end(), placed))
+		return;
+
+	std::vector<const Lattice *> there;
+	std::vector<Member> fresh;
+
+	for (const Member &member : members) {
+		if (member.solver->exploded)
+			continue;
+
+		const std::vector<uint8_t> &fixed = member.lattice->fixed;
+		const bool held = std::find(fixed.begin(), fixed.end(), 1) != fixed.end();
+
+		if (member.solver->placed || held) {
+			member.solver->placed = true;
+			there.push_back(member.lattice);
+		} else
+			fresh.push_back(member);
+	}
+
+	std::sort(fresh.begin(), fresh.end(),
+	          [](const Member &a, const Member &b) { return a.solver->id < b.solver->id; });
+
+	for (const Member &member : fresh) {
+		move_clear(*member.lattice, there, member.solver->colliders.radius);
+
+		member.solver->placed = true;
+		there.push_back(member.lattice);
+	}
+}
+
 void skip_sleeping(std::vector<Member> &members, double delta) {
 	members.erase(std::remove_if(members.begin(), members.end(),
 	                             [](const Member &member) { return member.solver->exploded; }),
@@ -338,6 +373,8 @@ int advance_together(std::vector<Member> &members, double delta) {
 
 	if (members.empty() || delta <= 0.0)
 		return 0;
+
+	place_new(members);
 
 	double pending = members[0].solver->pending + delta;
 

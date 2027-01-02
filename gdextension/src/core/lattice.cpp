@@ -221,3 +221,27 @@ void Lattice::recentre() {
 	for (Piece &piece : pieces)
 		piece.centre = piece.centre - shift;
 }
+
+void Lattice::list_ends() {
+	if (ends.size() == beams.size() * 2 && first_end.size() == position.size() + 1)
+		return;
+
+	first_end.assign(position.size() + 1, 0);
+	for (const Beam &beam : beams) {
+		first_end[beam.a + 1]++;
+		first_end[beam.b + 1]++;
+	}
+
+	for (size_t i = 1; i < first_end.size(); i++)
+		first_end[i] += first_end[i - 1];
+
+	std::vector<int32_t> next = first_end;
+
+	ends.resize(beams.size() * 2);
+	for (size_t i = 0; i < beams.size(); i++) {
+		const int32_t end = static_cast<int32_t>(i) * 2;
+
+		ends[next[beams[i].a]++] = end;
+		ends[next[beams[i].b]++] = end + 1;
+	}
+}

@@ -47,6 +47,9 @@ void BodyContact::resolve(Lattice &mine, Lattice &theirs, float radius) {
 
 	wound = turn * static_cast<float>(steps);
 
+	mine.list_ends();
+	theirs.list_ends();
+
 	if (regroup) {
 		keep();
 		my_patches.cut(mine);

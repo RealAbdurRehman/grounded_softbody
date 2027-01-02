@@ -75,7 +75,8 @@ struct Lattice {
 	int add_beam(int a, int b, float spring, float damp);   // Returns beam index
 	int add_triangle(int a, int b, int c);
 
-	void find_pieces();                                    // Finds which nodes are still joined
+	void find_pieces(); // Finds which nodes are still joined
+	void list_ends();
 	Solid solid_of(const int32_t *nodes, int count) const; // Weight and motion of some nodes
 
 	Vec3 to_local(double x, double y, double z) const;

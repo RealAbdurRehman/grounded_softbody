@@ -261,6 +261,7 @@ void SoftBodySim::advance_together(const TypedArray<SoftBodySim> &p_sims, double
 		}
 	}
 
+	place_new(members);
 	skip_sleeping(members, p_delta);
 
 	const auto asleep = [](const SoftBodySim *sim) { return sim->solver.asleep; };

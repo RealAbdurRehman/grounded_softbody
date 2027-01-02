@@ -1,4 +1,5 @@
 #include "core/collision/body_contact/edge_contact.h"
+#include "core/collision/body_contact/sides.h"
 
 #include "core/collision/closest.h"
 #include "core/collision/contact.h"
@@ -170,8 +171,15 @@ bool push_edge(Lattice &mine, Lattice &theirs, Vec3 shift, EdgePair &pair,
 		normal = across * ((dot(across, relative) > 0.0f ? -1.0f : 1.0f) / length(across));
 	}
 
+	const bool known = pair.seen >= tick - 1 && dot(pair.side, pair.side) > 0.0f;
+
+	const bool crossed = known ? dot(normal, pair.side) < 0.0f
+	                           : &mine != &theirs && apart > MIN_LENGTH &&
+	                                 edges_crossed(mine, theirs, shift, pair.mine, pair.theirs,
+	                                               from + along * s, start + span * t, normal);
+
 	float distance = apart;
-	if (pair.seen >= tick - 1 && dot(normal, pair.side) < 0.0f) {
+	if (crossed) {
 		normal = normal * -1.0f;
 		distance = -distance;
 	}

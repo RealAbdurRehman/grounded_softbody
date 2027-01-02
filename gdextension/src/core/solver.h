@@ -31,6 +31,8 @@ struct Solver {
 	double pending = 0.0; // Accumulated time waiting to be simulated
 	bool exploded = false;
 
+	bool placed = false;
+
 	bool asleep = false; // Softbody is skipped until something wakes it
 	double still = 0.0;  // Seconds spent still
 
